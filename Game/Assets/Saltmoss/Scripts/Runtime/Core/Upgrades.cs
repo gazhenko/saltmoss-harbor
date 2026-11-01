@@ -24,6 +24,7 @@ namespace Saltmoss
             new UpgradeDef { id = "winch", name = "Geared Winch", cost = 480, desc = "A stronger winch. The green zone on every haul is wider." },
             new UpgradeDef { id = "hull", name = "Doubled Hull Planks", cost = 900, desc = "The Sally Mae shrugs off rogue waves and sheds ice faster." },
             new UpgradeDef { id = "lights", name = "Deck Lights", cost = 340, desc = "Work the pots after dark. Night fish come up to see the lights." },
+            new UpgradeDef { id = "string_gear", name = "String Gear", cost = 520, requires = "pots_1", desc = "Shoot three pots on one line under one buoy, and haul them up in one long pull. How the big crabbers do it." },
             new UpgradeDef { id = "sonar", name = "Old Sonar Set", cost = 650, desc = "Pings treasure on the screen and shows how deep to drop the dredge." },
             // Nell's shop improvements
             new UpgradeDef { id = "display", name = "Big Ice Display", cost = 420, shop = true, desc = "Twelve trays on the counter. More choice, more customers." },

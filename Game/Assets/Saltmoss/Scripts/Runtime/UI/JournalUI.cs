@@ -19,7 +19,7 @@ namespace Saltmoss
         readonly List<Button> tabs = new List<Button>();
         readonly List<GameObject> content = new List<GameObject>();
         int tab;
-        static readonly string[] TabNames = { "Fish", "Crabs", "Treasures", "Hold & Shop", "Letters" };
+        static readonly string[] TabNames = { "Fish", "Crabs", "Treasures", "Friends", "Hold & Shop", "Letters" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -45,10 +45,19 @@ namespace Saltmoss
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int k = i;
-                var b = ClayUI.Button("Tab" + i, book.transform, TabNames[i], new Vector2(1f, 1f), new Vector2(-1130f + i * 226f, -60f), new Vector2(214f, 70f), () => Show(k), 26f);
+                var b = ClayUI.Button("Tab" + i, book.transform, TabNames[i], new Vector2(1f, 1f), new Vector2(-200f - (TabNames.Length - 1 - i) * 190f, -60f), new Vector2(182f, 70f), () => Show(k), 24f);
                 tabs.Add(b);
             }
             canvas.gameObject.SetActive(false);
+        }
+
+        /// <summary>Verification captures (-journal n): open on that page.</summary>
+        public static void OpenTab(int t)
+        {
+            if (inst == null) return;
+            if (inst.canvas == null) inst.Build();
+            if (!Showing) inst.Open();
+            inst.Show(Mathf.Clamp(t, 0, TabNames.Length - 1));
         }
 
         public static void Toggle()
@@ -86,7 +95,8 @@ namespace Saltmoss
             detail.text = "";
             AudioDirector.UI("page_turn", 0.5f);
             if (t <= 2) Collection(t == 0 ? Kind.Fish : t == 1 ? Kind.Crab : Kind.Treasure);
-            else if (t == 3) Stores();
+            else if (t == 3) FriendsPage();
+            else if (t == 4) Stores();
             else LettersPage();
             ClayUI.Select(tabs[t]);
         }
@@ -107,26 +117,31 @@ namespace Saltmoss
         void Collection(Kind kind)
         {
             var D = GameState.D;
-            var g = Grid(8, new Vector2(170f, 190f));
+            var items = new List<ItemDef>(Catalog.OfKind(kind));
+            if (kind == Kind.Treasure) items.AddRange(Catalog.OfKind(Kind.Keepsake));   // Gran's keepsakes sit with the treasures
+            bool dense = items.Count > 24;
+            var cellSize = dense ? new Vector2(140f, 150f) : new Vector2(170f, 190f);
+            var g = Grid(dense ? 10 : 8, cellSize);
+            if (dense) g.GetComponent<GridLayoutGroup>().spacing = new Vector2(10f, 10f);
             int found = 0, total = 0, donated = 0;
-            foreach (var d in Catalog.OfKind(kind))
+            foreach (var d in items)
             {
                 total++;
                 bool seen = D.discovered.Contains(d.id);
                 bool don = D.donated.Contains(d.id);
                 if (seen) found++;
                 if (don) donated++;
-                var cell = ClayUI.Panel("Cell", g, "slot", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 190f));
+                var cell = ClayUI.Panel("Cell", g, "slot", new Vector2(0.5f, 0.5f), Vector2.zero, cellSize);
                 cell.raycastTarget = true;
                 var b = cell.gameObject.AddComponent<Button>();
                 var def = d;
                 b.onClick.AddListener(() => detail.text = seen ? $"<b>{def.name}</b>{(def.Sellable ? $" · {def.price} SD" : "")} — {Where(def)}\n<i>{(don ? def.lore : def.caught)}</i>" : "<b>???</b> — " + Hint(def));
                 var nav = b.navigation; nav.mode = Navigation.Mode.Automatic; b.navigation = nav;
-                var ic = ClayUI.Panel("Icon", cell.transform, null, new Vector2(0.5f, 0.58f), Vector2.zero, new Vector2(128f, 128f));
+                var ic = ClayUI.Panel("Icon", cell.transform, null, new Vector2(0.5f, 0.58f), Vector2.zero, dense ? new Vector2(100f, 100f) : new Vector2(128f, 128f));
                 ic.sprite = ItemStage.Ensure().Icon(d.id);
                 ic.preserveAspect = true;
                 ic.color = seen ? Color.white : new Color(0.25f, 0.2f, 0.18f, 0.55f);
-                var t = ClayUI.Text("Label", cell.transform, seen ? d.name : "???", 20f, ClayUI.Ink, TextAlignmentOptions.Bottom);
+                var t = ClayUI.Text("Label", cell.transform, seen ? d.name : "???", dense ? 17f : 20f, ClayUI.Ink, TextAlignmentOptions.Bottom);
                 t.margin = new Vector4(6, 0, 6, 10);
                 if (don)
                 {
@@ -144,7 +159,12 @@ namespace Saltmoss
             if ((d.zones & ZoneMask.Shallows) != 0) parts.Add("the Shallows");
             if ((d.zones & ZoneMask.Kelp) != 0) parts.Add("Kelp Reach");
             if ((d.zones & ZoneMask.Deep) != 0) parts.Add("the Grey Deep");
-            string w = string.Join(", ", parts);
+            if ((d.zones & ZoneMask.Beach) != 0) parts.Add("the beach");
+            if ((d.zones & ZoneMask.Skerry) != 0) parts.Add("Skerry Point");
+            if ((d.zones & ZoneMask.Cathedral) != 0) parts.Add("the Kelp Cathedral");
+            if ((d.zones & ZoneMask.Ice) != 0) parts.Add("the Ice Shelf");
+            if (d.kind == Kind.Keepsake) return "one of Gran's keepsakes";
+            string w = parts.Count > 0 ? string.Join(", ", parts) : "somewhere special";
             if (d.night) w += ", at night";
             if (d.storm) w += ", in a storm";
             return w;
@@ -152,8 +172,54 @@ namespace Saltmoss
 
         static string Hint(ItemDef d)
         {
-            string how = d.kind == Kind.Fish ? "Caught on a line" : d.kind == Kind.Crab ? "Hauled in a crab pot" : "Dredged from the seabed";
+            if (d.kind == Kind.Keepsake) return "Something of Gran's. Her old friends might know.";
+            string how = d.kind == Kind.Fish ? "Caught on a line" : d.kind == Kind.Crab ? "Hauled in a crab pot"
+                       : d.zones == ZoneMask.Beach ? "Washed up" : "Dredged from the seabed";
             return $"{how} in {Where(d)}.";
+        }
+
+        static readonly string[] FriendIds = { "walter", "nell", "marge", "inkwell", "shelby", "tern", "gus", "eider" };
+
+        void FriendsPage()
+        {
+            title.text = "Pip's Journal";
+            var col = ClayUI.Rect("Friends", page, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -30f), new Vector2(900f, 640f), new Vector2(0f, 1f));
+            var vl = col.gameObject.AddComponent<VerticalLayoutGroup>();
+            vl.spacing = 8f;
+            vl.childControlHeight = false;
+            vl.childForceExpandHeight = false;
+            content.Add(col.gameObject);
+            int met = 0;
+            foreach (var id in FriendIds)
+            {
+                if (!GameState.Flag("met_" + id)) continue;
+                met++;
+                int h = Friends.Hearts(id);
+                int story = 0;
+                for (int n = 1; n <= 3; n++) if (GameState.Flag($"{id}_story{n}")) story = n;
+                string hearts = "<color=#c24a3a>" + new string('♥', h) + "</color><color=#c9b8a6>" + new string('♥', 10 - h) + "</color>";
+                string today = (Friends.TalkedToday(id) ? "chatted today" : "<color=#3f7f7c>say hello today</color>") + (Friends.GaveToday(id) ? " · gift given" : "");
+                bool hasStories = id != "gus" && id != "eider";
+                var row = ClayUI.Panel("Row", col, "panel_cream", new Vector2(0f, 1f), Vector2.zero, new Vector2(900f, 82f));
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 82f;
+                var t = ClayUI.Text("Text", row.transform, $"<b>{Cast.Get(id).name}</b>  {hearts}{(hasStories ? $"  <size=80%>story {story}/3</size>" : "")}\n<size=78%><color=#7a6858>{today}</color></size>", 24f, ClayUI.Ink, TextAlignmentOptions.Left);
+                t.margin = new Vector4(22, 8, 16, 14);
+            }
+            if (met == 0) { var t = ClayUI.Text("None", col, "Say hello around the harbour!", 30f, ClayUI.Ink, TextAlignmentOptions.Left); t.gameObject.AddComponent<LayoutElement>().preferredHeight = 80f; }
+            // the regulars Pip knows by name
+            var regs = new List<string>();
+            foreach (var r in Regulars.All)
+            {
+                var d = Regulars.Data(r.id);
+                if (d.visits > 0) regs.Add($"<b>{r.name}</b> <size=80%><color=#7a6858>· {d.visits} visit{(d.visits == 1 ? "" : "s")}{(d.thanked ? " · wrote to you" : "")}</color></size>");
+            }
+            var side = ClayUI.Text("Regulars", page, "<color=#c24a3a><b>Salty Puffin regulars</b></color>\n" + (regs.Count > 0 ? string.Join("\n", regs) : "<color=#7a6858>Nobody yet. Keep the shop open!</color>"), 22f, ClayUI.Ink, TextAlignmentOptions.TopLeft);
+            side.rectTransform.anchorMin = side.rectTransform.anchorMax = new Vector2(0f, 1f);
+            side.rectTransform.pivot = new Vector2(0f, 1f);
+            side.rectTransform.anchoredPosition = new Vector2(980f, -30f);
+            side.rectTransform.sizeDelta = new Vector2(540f, 640f);
+            content.Add(side.gameObject);
+            detail.text = "Chat once a day and bring gifts: friends open up as the hearts grow.";
         }
 
         void Stores()

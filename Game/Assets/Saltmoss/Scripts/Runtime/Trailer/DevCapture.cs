@@ -93,6 +93,7 @@ namespace Saltmoss
         void Scenario()
         {
             var D = GameState.D;
+            Expansions(D);
             string stock = CommandLine.Get("-stock");
             if (stock != null)
                 foreach (var kv in stock.Split(','))
@@ -129,13 +130,13 @@ namespace Saltmoss
                 for (int i = 0; i < pots; i++)
                 {
                     var p = c + Quaternion.Euler(0, i * 360f / pots, 0) * Vector3.forward * 14f;
-                    D.pots.Add(new PotState { x = p.x, z = p.z, droppedAt = GameState.AbsMinutes - 200f, zone = (int)BoatController.I.ZoneAt(p), colour = i });
+                    D.pots.Add(new PotState { x = p.x, z = p.z, droppedAt = GameState.AbsMinutes - 200f, size = 1, zone = (int)BoatController.I.ZoneAt(p), colour = i });
                 }
                 CrabPots.I?.Resync();
                 PotsVisual.Refresh();
             }
             string map = CommandLine.Get("-map");
-            if (map != null) MapUI.OpenForCapture(map == "sea");
+            if (map != null) MapUI.OpenForCapture(map);
             string dlg = CommandLine.Get("-dialogue");
             if (dlg != null)
             {
@@ -152,7 +153,88 @@ namespace Saltmoss
             string cat = CommandLine.Get("-catch");
             if (cat != null) CatchReveal.Ensure().Enqueue(Catalog.Get(cat), true);
             if (CommandLine.Has("-openShop")) ShopCounter.I?.OpenShop();
-            if (CommandLine.Has("-journal")) JournalUI.Toggle();
+            if (CommandLine.Has("-journal")) JournalUI.OpenTab((int)CommandLine.GetFloat("-journal", 0));
+        }
+
+        /// <summary>
+        /// The expansions' states: -gameHour h · -flags a,b · -restoration n · -season day · -blow · -festival ·
+        /// -fog n · -hearts who:n,… · -crew who · -shelf a,b,… · -at spot (a timetable spot, Pip stands there) ·
+        /// -place skerry|cathedral|ice (the Sally Mae at that jetty, Pip aboard) · -queen
+        /// </summary>
+        void Expansions(SaveData D)
+        {
+            if (CommandLine.Has("-gameHour")) D.hour = CommandLine.GetFloat("-gameHour", D.hour);
+            string flags = CommandLine.Get("-flags");
+            if (flags != null) foreach (var f in flags.Split(',')) GameState.SetFlag(f);
+            if (CommandLine.Has("-restoration")) { D.restoration = (int)CommandLine.GetFloat("-restoration", 0); Restoration.I?.Apply(); }
+            int sday = (int)CommandLine.GetFloat("-season", 0);
+            if (sday > 0)
+            {
+                GameState.SetFlag("met_tern");
+                Season.Open();
+                D.season.startDay = D.day - (sday - 1);
+                for (int i = 0; i < sday - 1; i++) D.season.pip[i] = D.season.quota[i] + (i % 3 == 0 ? -2 : 3);
+                if (CommandLine.Has("-blow")) { D.season.blowDay = true; GameFlow.ForceFront(15.5f, (int)Weather.Storm); D.weather = (int)Weather.Storm; }
+            }
+            if (CommandLine.Has("-festival")) { D.festivalDay = D.day; GameState.SetFlag("lantern_soon"); }
+            int fog = (int)CommandLine.GetFloat("-fog", 0);
+            if (fog > 0) { D.fog = fog; for (int i = 1; i <= fog; i++) GameState.SetFlag("fog" + i); GameState.SetFlag("chart_found"); }
+            string hearts = CommandLine.Get("-hearts");
+            if (hearts != null)
+                foreach (var kv in hearts.Split(','))
+                {
+                    var p = kv.Split(':');
+                    Friends.Get(p[0]).points = Mathf.Clamp(int.Parse(p[1]) * Friends.PointsPerHeart, 0, Friends.MaxPoints);
+                    GameState.SetFlag("met_" + p[0]);
+                }
+            string crew = CommandLine.Get("-crew");
+            if (crew != null) Crew.Hire(crew);
+            string shelf = CommandLine.Get("-shelf");
+            if (shelf != null)
+            {
+                var ids = shelf.Split(',');
+                while (D.shelf.Count < Shelf.Places) D.shelf.Add("");
+                for (int i = 0; i < ids.Length && i < Shelf.Places; i++) D.shelf[i] = ids[i];
+                Shelf.I?.Refresh();
+            }
+            Season.I?.Resync();
+            Festival.I?.Resync();
+            Expedition.I?.Resync();
+            Beachcomb.I?.Resync();
+            Schedules.SnapAll();
+            string at = CommandLine.Get("-at");
+            if (at != null && Schedules.Spots.TryGetValue(at, out var spot) && PlayerController.I != null)
+            {
+                PlayerController.I.Teleport(spot.position, spot.eulerAngles.y);
+                CameraRig.I?.SnapBehindTarget();
+            }
+            if (CommandLine.Has("-nearBelle") && Rival.I != null && BoatController.I != null)
+            {
+                // the Sally Mae just astern of Tern's boat, wherever the day has taken her
+                var b = BoatController.I;
+                b.Board();
+                var bp = Rival.I.Position - new Vector3(10f, 0f, 14f);
+                bp.y = 0f;
+                b.transform.SetPositionAndRotation(bp, Quaternion.LookRotation(Rival.I.Position - bp));
+                b.puppet?.Snap();
+                CameraRig.I?.SnapBehindTarget();
+            }
+            string place = CommandLine.Get("-place");
+            var pl = place != null ? System.Array.Find(Expedition.Places, x => x.id == place) : null;
+            if (pl != null && BoatController.I != null)
+            {
+                var b = BoatController.I;
+                b.Board();
+                var pos = pl.berth != null ? pl.berth.position + pl.berth.forward * -30f : pl.centre + new Vector3(0f, 0f, -150f);
+                var look = pl.centre;
+                if (CommandLine.Has("-queen") && pl.queen != null) { pos = pl.queen.position + new Vector3(0f, 0f, -55f); look = pl.queen.position; }
+                pos.y = 0f;
+                look.y = 0f;
+                b.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos));
+                b.puppet?.Snap();
+                CameraRig.I?.SnapBehindTarget();
+                if (CommandLine.Has("-queen")) { D.weather = (int)Weather.Storm; GameState.SetFlag("crown_known"); GameState.SetFlag("visited_ice"); GameState.Add(D.pocket, "sunken_crown"); }
+            }
         }
 
         void ApplyOverrides()

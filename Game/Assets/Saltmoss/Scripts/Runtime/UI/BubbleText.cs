@@ -58,6 +58,22 @@ namespace Saltmoss
             return bub;
         }
 
+        /// <summary>A speech bubble for a whole line (barks): wrapped, sized to the words, ink on cream.</summary>
+        public static Bubble Speech(string text, Transform follow, Vector3 offset, float seconds = 3f)
+        {
+            var b = Ensure();
+            var img = ClayUI.Panel("Speech", b.canvas.transform, "bubble", new Vector2(0f, 0f), Vector2.zero, new Vector2(300f, 120f), null, new Vector2(0.5f, 0f));
+            var t = ClayUI.Text("Text", img.transform, text, 26f, ClayUI.Ink, TextAlignmentOptions.Center, false);
+            t.margin = new Vector4(26, 14, 26, 50);
+            var size = t.GetPreferredValues(text, 400f, 400f);
+            float w = Mathf.Clamp(size.x + 60f, 160f, 470f);
+            size = t.GetPreferredValues(text, w - 52f, 400f);
+            img.rectTransform.sizeDelta = new Vector2(w, Mathf.Max(110f, size.y + 72f));
+            var bub = new Bubble { rt = img.rectTransform, text = t, follow = follow, offset = offset, life = seconds };
+            b.bubbles.Add(bub);
+            return bub;
+        }
+
         void LateUpdate()
         {
             var cam = Camera.main;

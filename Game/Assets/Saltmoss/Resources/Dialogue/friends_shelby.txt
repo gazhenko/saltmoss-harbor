@@ -1,0 +1,298 @@
+# Shelby — Neighbours: daily chat, gifts and the Clawdius story chain (the rival; the shell race; the old shell).
+# Clawdius never speaks: Shelby narrates him. Entry nodes: shelby_chat, shelby_gift, shelby_story1, shelby_story2, shelby_story3.
+
+# ------------------------------------------------------------------ daily chat
+=== shelby_chat
+!event daily shelby
+!if storm -> shelby_chat_storm
+!if hour>=12 and hour<17 -> shelby_chat_rounds_mix
+!if hearts:shelby>=8 -> shelby_chat_t3
+!if hearts:shelby>=5 -> shelby_chat_t2
+!if hearts:shelby>=2 -> shelby_chat_t1
+-> shelby_chat_t0
+
+# afternoons she's roaming the street and pier: sometimes that's what she talks about
+=== shelby_chat_rounds_mix
+!random shelby_chat_rounds shelby_chat_tiered shelby_chat_tiered
+
+=== shelby_chat_tiered
+!if hearts:shelby>=8 -> shelby_chat_t3
+!if hearts:shelby>=5 -> shelby_chat_t2
+!if hearts:shelby>=2 -> shelby_chat_t1
+-> shelby_chat_t0
+
+=== shelby_chat_t0
+!random shelby_chat_seaweed shelby_chat_chip shelby_chat_rock shelby_chat_green shelby_chat_news
+
+=== shelby_chat_t1
+!random shelby_chat_chip shelby_chat_rock shelby_chat_chair shelby_chat_stripes shelby_chat_bowl shelby_chat_crayon shelby_chat_monocle shelby_chat_news
+
+=== shelby_chat_t2
+!random shelby_chat_stripes shelby_chat_bowl shelby_chat_monocle shelby_chat_crabs shelby_chat_commendable shelby_chat_whoosh shelby_chat_news
+
+=== shelby_chat_t3
+!random shelby_chat_crabs shelby_chat_whoosh shelby_chat_bestfriend shelby_chat_redboat shelby_chat_inside shelby_chat_green shelby_chat_news
+
+=== shelby_chat_news
+!if flag:shelby_story3 -> shelby_chat_oldshell
+!if fog>=1 -> shelby_chat_fog
+!if flag:season_open -> shelby_chat_deckhand
+!if flag:shelby_home -> shelby_chat_conch
+-> shelby_chat_seaweed
+
+=== shelby_chat_seaweed
+@shelby happy: I had seaweed for breakfast! Green seaweed. Then brown seaweed.
+@shelby laugh: Then a bit of toast I found! [thinking]It was a good breakfast. Mostly the toast.
+-> shelby_more
+
+=== shelby_chat_chip
+@shelby angry: The gulls keep trying to pick me up! I'm not a CHIP!
+@shelby determined: I hide in my shell and they get SO confused. [laugh]One of them said sorry. I think. It might have been a burp.
+-> shelby_more
+
+=== shelby_chat_rock
+@shelby angry: Clawdius is sitting on the BEST rock again. He gets there before the sun's even up.
+@shelby thinking: Does he sleep? Do crabs sleep? [surprised]I sleep. Am I a bad crab?
+-> shelby_more
+
+=== shelby_chat_green
+@shelby happy: I found a green one today! Green's rarest. [thinking]Except blue. [surprised]Except RED.
+@shelby determined: I've never seen a red one. Have you? HAVE YOU? [happy]If you see a red one, I'll give you ALL my stickers.
+-> shelby_more
+
+=== shelby_chat_chair
+@shelby laugh: Walter let me sit on the big chair in the harbour office! My legs didn't even touch the floor.
+@shelby happy: He said I was a good harbourmaster. [smug]I said "HAR". He laughed for AGES.
+-> shelby_more
+
+=== shelby_chat_stripes
+@shelby sad: Clawdius got a new shell. It's got STRIPES. [angry]Stripes! Who has stripes?!
+@shelby determined: Fine. FINE. Mine's got stickers. [smug]Stickers beat stripes. That's just true.
+-> shelby_more
+
+=== shelby_chat_bowl
+@shelby happy: Nell gave me a bowl of chowder with no crab in it, specially. She said it was Shelby chowder.
+@shelby laugh: I licked the bowl. [thinking]Then I licked the spoon. Then she took the spoon away.
+-> shelby_more
+
+=== shelby_chat_crayon
+@shelby thinking: Marge says I can't post letters in crayon. Then she takes them anyway.
+@shelby happy: I think she's just pretending to be strict. [smug]Grown-ups do that. I've noticed.
+-> shelby_more
+
+=== shelby_chat_monocle
+@shelby surprised: The Professor let me look through his monocle! Everything was HUGE!
+@shelby laugh: Then I dropped it in a rock pool. [happy]He said "for science". I don't think it was for science.
+-> shelby_more
+
+=== shelby_chat_crabs
+@shelby thinking: Did your gran really talk to crabs? Walter says she did.
+@shelby happy: I would've talked back. [laugh]I'd have had LOADS to say. I always do.
+-> shelby_more
+
+=== shelby_chat_commendable
+@shelby happy: I wrote to the sea again. I told it about you.
+@shelby smug: The sea says you're a very good captain. [surprised]It said "commendable". I looked it up. It's GOOD.
+-> shelby_more
+
+=== shelby_chat_whoosh
+@shelby sleepy: Sometimes I sit in my shell and listen to the whoosh. Your gran showed me that.
+@shelby happy: She said it's the sea saying hi. [thinking]I say hi back. Every time. It'd be rude not to.
+-> shelby_more
+
+=== shelby_chat_bestfriend
+@shelby happy: You're my best friend. [surprised]Not my best crab friend. Best friend of ANYTHING.
+@shelby laugh: Don't tell Clawdius. He'd be smug. [thinking]He's always smug. But he'd be smugger.
+-> shelby_more
+
+=== shelby_chat_redboat
+@shelby determined: When I'm big I'm gonna have a boat. A red one. [happy]And you can crew!
+@shelby thinking: You'd have to do what I say though. [laugh]I'd say nice things. Mostly.
+-> shelby_more
+
+=== shelby_chat_inside
+@shelby happy: I'm gonna put your sticker on the INSIDE of my shell. So it's there when I'm sleeping.
+@shelby smug: That's where the best ones go. [thinking]The inside's getting a bit crowded. That's okay.
+-> shelby_more
+
+=== shelby_chat_storm
+@shelby surprised: A STORM! I can feel it in my legs! [laugh]All of them!
+@shelby worried: Don't go out, okay? Promise? [determined]Hold up a claw and promise. [thinking]A wing. Hold up a wing.
+-> shelby_more
+
+=== shelby_chat_rounds
+@shelby smug: I'm doing my ROUNDS. Pier, street, Nell's, pier again.
+@shelby happy: Somebody's got to keep an eye on things. [thinking]Mostly I keep an eye on the chip stand. For safety.
+-> shelby_more
+
+=== shelby_chat_conch
+@shelby happy: Living in a conch is AMAZING. It's got a spare room!
+@shelby thinking: It's a bit echoey. [laugh]HELLO! See? Hello hello hello.
+-> shelby_more
+
+=== shelby_chat_deckhand
+@shelby surprised: Captain Tern says I'm a "proper deckhand". PROPER!
+@shelby laugh: He didn't smile, but his neckerchief did. [happy]I saw it.
+-> shelby_more
+
+=== shelby_chat_fog
+@shelby surprised: You went in the FOG. Was it spooky? Was there a ghost?
+@shelby laugh: Was it a NICE ghost? [thinking]I'd be a nice ghost. I'd just say "boo" quietly, so nobody got a fright.
+-> shelby_more
+
+=== shelby_chat_oldshell
+@shelby happy: Clawdius is in my old shell! It fits him PERFECT.
+@shelby smug: He doesn't say thank you. [thinking]But he waved. Sort of. A claw twitch. [laugh]That's crab for "thank you a LOT".
+-> shelby_more
+
+# ------------------------------------------------------------------ gifts
+=== shelby_gift
+!event gift shelby
+!if var:gift_reaction==none -> shelby_gift_none
+!if var:gift_reaction==again -> shelby_gift_again
+!if var:gift_id==sea_glass -> shelby_gift_glass
+!if var:gift_id==cowrie -> shelby_gift_cowrie
+!if var:gift_id==grand_conch -> shelby_gift_conch
+!if var:gift_reaction==loved -> shelby_gift_loved
+!if var:gift_reaction==liked -> shelby_gift_liked
+!if var:gift_reaction==disliked -> shelby_gift_disliked
+-> shelby_gift_neutral
+
+=== shelby_gift_glass
+@shelby surprised: SEA GLASS! Is it a green one? Is it— [laugh]it doesn't matter! It's going on the shelf! The SPECIAL shelf!
+!gesture shelby Hop
+-> shelby_more
+
+=== shelby_gift_cowrie
+@shelby surprised: A COWRIE! It's so smooth! [happy]It's like a pebble that went to a party!
+@shelby laugh: I'm going to keep it under my pillow. [thinking]I don't have a pillow. I'll get one.
+-> shelby_more
+
+=== shelby_gift_conch
+@shelby surprised: A GRAND CONCH?! ANOTHER one?! [laugh]I'll have a HOLIDAY HOME!
+@shelby happy: You're the best, {name}. The BEST best.
+!gesture shelby Cheer
+-> shelby_more
+
+=== shelby_gift_loved
+@shelby surprised: {gift}! For ME?! [laugh]{b}AWESOME!{/b} I'm gonna show EVERYONE. Twice!
+!gesture shelby Hop
+-> shelby_more
+
+=== shelby_gift_liked
+@shelby happy: Ooh, {gift}! It's shiny! Well — shiny-ish. [laugh]I like it! It's going in the collection!
+-> shelby_more
+
+=== shelby_gift_neutral
+@shelby thinking: {gift}. Huh. [happy]It's… cool? It's cool! [laugh]I'll find a use for it. Everything's got a use.
+-> shelby_more
+
+=== shelby_gift_disliked
+@shelby worried: {gift}? It's looking at me. [sad]It's looking at me, {name}. [angry]Take it to Nell! I'm a CRAB!
+-> shelby_more
+
+=== shelby_gift_none
+@shelby sad: Nothing? Aww. [happy]That's okay! You can give me something tomorrow! [laugh]Something SHINY.
+-> shelby_more
+
+=== shelby_gift_again
+@shelby laugh: AGAIN? You're silly. One a day! [smug]I'm not greedy. I'm just enthusiastic.
+-> shelby_more
+
+# ------------------------------------------------------------------ story 1: Clawdius
+=== shelby_story1
+@narrator neutral: Shelby is crouched at the edge of the tide pool, whispering. Shelby's whisper carries about forty feet.
+@shelby worried: Shh. Shhh! He's here. [angry]Look. On the big rock. Don't look. LOOK.
+@pip thinking: The little crab with the… spotty shell?
+@shelby angry: SPOTTY. He's got a {b}spotty{/b} shell. With a swirl. [sad]And it fits him. It fits him perfect.
+@shelby determined: That's Clawdius. He's my rival. [thinking]He doesn't know he's my rival. That's what makes it fair.
+@shelby angry: Every morning he's on the best rock. Every morning. And when I go near he just… [surprised]goes in his shell. Like I'm BORING!
+@pip happy: Have you tried saying hello?
+@shelby surprised: SAYING HELLO? To my rival? [laugh]No! You don't say hello to a rival! You… you beat them at stuff!
+@shelby sad: {pp}What stuff, though. [worried]He's better at shell. He's better at rock. He's better at going in his shell.
+? You're better at being loud -> shelby_story1_loud
+? Maybe he wants a friend too -> shelby_story1_friend
+
+=== shelby_story1_loud
+@shelby laugh: I AM better at being loud! [happy]I'm the LOUDEST thing in this tide pool! [angry]He didn't even flinch!
+-> shelby_story1_end
+
+=== shelby_story1_friend
+@shelby thinking: A friend? [sad]Rivals can't be friends. [surprised]Can they? [determined]I'll ask the sea.
+-> shelby_story1_end
+
+=== shelby_story1_end
+@shelby determined: One day I'm gonna race him. Rock to rock. [happy]And when I win, I'll say "good race, Clawdius" like a proper captain.
+@shelby laugh: And THEN we'll see who's got the better shell. [thinking]It'll still be him. [happy]But I'll have won a race!
+!gesture shelby Hop
+!jingle jingle_story
+!flag shelby_story1
+!hearts shelby 10
+-> shelby_more
+
+# ------------------------------------------------------------------ story 2: the shell race
+=== shelby_story2
+@shelby determined: {name}! It's TODAY! The race! [happy]Rock to rock, me versus Clawdius! You're the cheering!
+@pip thinking: Does Clawdius know it's today?
+@shelby smug: I told him three times. [thinking]He went in his shell. [happy]That's crab for "yes".
+@narrator neutral: Two hermit crabs on a wet rock. One is bouncing. One is, as far as anyone can tell, a shell.
+@shelby determined: On your marks. Get set. [laugh]GO!
+!gesture shelby Hop
+@narrator neutral: Shelby goes. Shelby goes very fast, in a circle, and into a rock pool.
+@pip laugh: Go Shelby! [surprised]Wrong way, Shelby!
+@narrator neutral: Clawdius has not moved. Then, slowly, with enormous dignity, he sidles two inches to the left, onto the next rock.
+@narrator neutral: Which was the finish line.
+@shelby surprised: {pp}Did he…
+@shelby angry: HE WON?! He won by SITTING THERE and MOVING SLIGHTLY?!
+@shelby laugh: {pp}{b}HAHAHA!{/b} That's — that's the best thing I've EVER seen! He didn't even TRY! He just WON!
+? Good race, Captain -> shelby_story2_goodrace
+? Rematch? -> shelby_story2_rematch
+
+=== shelby_story2_goodrace
+@shelby happy: Good race! [determined]Good race, Clawdius! [laugh]He went in his shell. That's crab for "thanks".
+-> shelby_story2_end
+
+=== shelby_story2_rematch
+@shelby laugh: Tomorrow! And the day after! [thinking]I'll never beat him. [happy]I don't even care. Look at his little face. He's SO smug.
+-> shelby_story2_end
+
+=== shelby_story2_end
+@shelby happy: {name}? [thinking]I think he might be my friend. [surprised]Is that allowed? With a rival?
+@pip happy: I think that's the best kind.
+@shelby laugh: Then I've got the best kind! [happy]I'm gonna tell the sea.
+!jingle jingle_story
+!flag shelby_story2
+!hearts shelby 10
+-> shelby_more
+
+# ------------------------------------------------------------------ story 3: the old shell
+=== shelby_story3
+@shelby thinking: {name}. [sad]Clawdius is too big for his shell.
+@pip surprised: The spotty one?
+@shelby sad: He's grown. His legs stick out when he sleeps. [worried]Like mine used to.
+@shelby worried: He can't find a new one. There aren't any. I looked everywhere. [determined]I know ALL the shells.
+@shelby neutral: {pp}I've still got my old one. The small one. [thinking]It's not swirly. It's not spotty. [happy]But it's got stickers. And it's dry inside. I made sure.
+? Are you sure? -> shelby_story3_sure
+? He'll love it -> shelby_story3_love
+
+=== shelby_story3_sure
+@shelby determined: I've got a CONCH. [laugh]I've got a conch with a spare room! [happy]He needs it more. That's just maths.
+-> shelby_story3_rock
+
+=== shelby_story3_love
+@shelby worried: He might not. He's very particular. [laugh]He's a crab who won a race by sitting down, {name}. He's weird.
+-> shelby_story3_rock
+
+=== shelby_story3_rock
+@narrator neutral: Shelby sets the old shell on the big rock, sticker side up, and backs away. Far away. Then a bit closer.
+!sfx shell_pickup
+@narrator neutral: Clawdius considers it for a long time. Then he climbs out of the spotty shell, all legs and knees, and climbs into Shelby's.
+@narrator neutral: It fits.
+@shelby surprised: {pp}[sad]It fits. [happy]It fits him, {name}. [laugh]Look at him! He's got a puffin sticker on his roof!
+@shelby thinking: {pp}He left the spotty one. I could… [surprised]No. No! [determined]I've got a conch. The spotty one can be a spare. For the next crab.
+@shelby sad: Being a good rival is a bit like being a good friend, isn't it. [happy]Just louder.
+!gesture shelby Nod
+!jingle jingle_story
+!flag shelby_story3
+!hearts shelby 10
+-> shelby_more

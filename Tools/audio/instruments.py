@@ -605,3 +605,166 @@ def shimmer(f, dur, vel, rng, notes=6, spread=0.06):
         e = min(out.size, s + x.size)
         out[s:e] += x[:e - s]
     return out
+
+
+# ============================================================================
+# expansion voices (King Crab Season / Neighbours / Beyond the Fog)
+# ============================================================================
+
+# formants for a low (bass/tenor) choir: (centre Hz, gain, bandwidth Hz)
+CHOIR_VOWELS = {
+    "a": ((660, 1.0, 95), (1080, 0.55, 115), (2650, 0.22, 170), (3450, 0.08, 220)),
+    "o": ((440, 1.0, 75), (790, 0.45, 95), (2500, 0.09, 160), (3300, 0.04, 220)),
+    "u": ((320, 1.0, 60), (740, 0.18, 85), (2400, 0.04, 160)),
+    "e": ((430, 1.0, 75), (1850, 0.35, 125), (2600, 0.2, 170)),
+    "m": ((250, 1.0, 55), (1150, 0.04, 160), (2500, 0.015, 220)),
+}
+
+
+def choir_note(f, dur, vel, rng, vowel="a", vowel_to=None, voices=6, attack=0.7, release=0.9, vib=0.14,
+               detune=8.0, breath=0.05, spread=0.75, bright=1.0):
+    """Choir-like pad: `voices` unison singers (detuned glottal saws, own vibrato and
+    pitch wander) through vowel formants; `vowel_to` morphs the vowel over the note.
+    Returns STEREO (2, n)."""
+    n = ns(dur + release + 0.02)
+    t = tvec(n)
+    g = ns(dur)
+    env = np.ones(n)
+    a = max(attack, 0.01)
+    ka = t < a
+    env[ka] = np.sin(0.5 * np.pi * t[ka] / a) ** 2
+    if g < n:
+        env[g:] *= np.exp(-6.9 * (t[g:] - t[g]) / release)
+    m0 = 12 * math.log2(f / 440.0) + 69
+    src = np.zeros((2, n))
+    for v in range(voices):
+        cents = (v - (voices - 1) / 2) / max(1, (voices - 1) / 2) * detune + rng.normal(0, 2.0)
+        rate = rng.uniform(4.5, 5.6)
+        dep = vib * rng.uniform(0.7, 1.25)
+        onset = np.clip((t - rng.uniform(0.2, 0.5)) / 0.6, 0, 1)
+        mm = (m0 + cents / 100.0 + dep * onset * np.sin(TWO_PI * rate * t + rng.random() * 6)
+              + 0.035 * smooth_noise(n, 4.0, rng, periodic=False))
+        fv = midi_hz(mm)
+        osc = 0.8 * saw(fv, n, rng.random()) + 0.2 * pulse(fv, n, 0.1, rng.random())
+        osc *= 1.0 + 0.1 * smooth_noise(n, 2.5, rng, periodic=False)
+        p = spread * ((v / max(1, voices - 1)) * 2 - 1) if voices > 1 else 0.0
+        src += pan(osc, p)
+    src = onepole_lp(src, min(900.0 * bright, 4000.0))  # glottal tilt (about -12 dB/oct overall)
+    src = src * (1.0 / math.sqrt(voices))
+    nz = rng.standard_normal((2, n)) * breath
+    fa = CHOIR_VOWELS[vowel]
+    fb = CHOIR_VOWELS[vowel_to] if vowel_to else fa
+    morph = np.clip(t / max(dur, 1e-3), 0, 1) if vowel_to else None
+    out = np.zeros((2, n))
+    for k in range(min(len(fa), len(fb))):
+        (f1, g1, b1), (f2, g2, b2) = fa[k], fb[k]
+        if morph is None:
+            fc, gk, bw = f1, g1, b1
+        else:
+            fc = f1 + (f2 - f1) * morph
+            gk = g1 + (g2 - g1) * morph
+            bw = b1 + (b2 - b1) * float(np.mean(morph))
+        q = float(np.mean(fc)) / bw
+        for c in range(2):
+            out[c] += svf(src[c] + nz[c] * 0.3, fc, q, "bp") * gk
+    out += 0.04 * src
+    out = lp(out, 7000 * bright, 0.6)
+    return out * env * amp_of(vel) * 1.6
+
+
+def glass_note(f, dur, vel, rng, attack=1.2, release=1.6, bright=1.0, beat=0.55, spread=0.6, trem=0.035):
+    """Bowed glass / glass harmonica: almost pure partials, a slow bowed swell, a
+    detuned pair that beats slowly (stereo shimmer) and a faint rub.  STEREO."""
+    n = ns(dur + release + 0.02)
+    t = tvec(n)
+    g = ns(dur)
+    env = np.ones(n)
+    a = max(attack, 0.01)
+    ka = t < a
+    env[ka] = np.sin(0.5 * np.pi * t[ka] / a) ** 2
+    if g < n:
+        env[g:] *= np.exp(-6.9 * (t[g:] - t[g]) / release)
+    env *= 1.0 + trem * smooth_noise(n, 9.0, rng, periodic=False)
+    parts = [(1.0, 1.0), (2.003, 0.11 * bright), (3.01, 0.035 * bright), (4.13, 0.012 * bright)]
+    drift = 1.0 + 0.00025 * smooth_noise(n, 0.8, rng, periodic=False)
+    out = np.zeros((2, n))
+    for side, p in ((-1, -spread), (1, spread)):
+        fs = f * (1 + side * beat * 0.5 / f) * drift
+        x = np.zeros(n)
+        for r, am in parts:
+            if f * r > 16000:
+                continue
+            x += am * np.sin(TWO_PI * phase_cycles(fs * r, n, rng.random()))
+        out += pan(x, p)
+    rub = bp(rng.standard_normal(n), min(f * 2.0, 12000.0), 6.0) * 0.012 * bright
+    out += np.stack([rub, rub])
+    return out * env * amp_of(vel) * 0.32
+
+
+def tuba_note(f, dur, vel, rng, attack=0.035, release=0.1, bright=1.0):
+    """Brass-band tuba / euphonium: buzzing lips (saw/pulse), a bell lowpass that
+    opens with loudness, a small pitch scoop at the front."""
+    n = ns(dur + release + 0.02)
+    t = tvec(n)
+    g = ns(dur)
+    a = attack * (1.3 - 0.5 * vel)
+    env = np.ones(n)
+    ka = t < a
+    env[ka] = np.sin(0.5 * np.pi * t[ka] / a) ** 2
+    env *= 1.0 - 0.18 * np.clip((t - a) / 0.15, 0, 1)  # settle after the front
+    if g < n:
+        env[g:] *= np.exp(-6.9 * (t[g:] - t[g]) / release)
+    m0 = 12 * math.log2(f / 440.0) + 69
+    mm = m0 - 0.3 * np.exp(-t / 0.03) + 0.02 * smooth_noise(n, 5.0, rng, periodic=False)
+    fv = midi_hz(mm)
+    osc = 0.7 * saw(fv, n, rng.random()) + 0.3 * pulse(fv, n, 0.35, rng.random())
+    cut = f * (2.0 + 5.0 * vel * bright * (0.55 + 0.45 * np.exp(-t / 0.12)))
+    y = svf(osc, np.minimum(cut, 5000.0), 0.9, "lp")
+    k = ns(0.03)
+    y[:k] += bp(rng.standard_normal(k), 600, 1.0) * np.exp(-np.arange(k) / (0.006 * SR)) * 0.2 * vel
+    return dc_block(y * env) * amp_of(vel) * 0.55
+
+
+def snare(vel, rng, snappy=1.0, tone=185.0, length=0.4):
+    """Field snare: shell modes + wire rattle + stick."""
+    n = ns(length)
+    t = tvec(n)
+    ff = tone * rng.uniform(0.98, 1.02)
+    fmul = 1.0 + 0.05 * vel * np.exp(-t / 0.01)
+    shell = modal_tv([ff, ff * 1.59, ff * 2.31, ff * 2.9], [1.0, 0.6, 0.35, 0.2], [0.16, 0.1, 0.07, 0.05], n, fmul,
+                     attack=0.0008, phases=rng.uniform(0, 1, 4))
+    wires = bp(hp(rng.standard_normal(n), 1800), 4800, 0.55) * np.exp(-t / (0.05 + 0.04 * vel))
+    k = ns(0.006)
+    stick = np.zeros(n)
+    stick[:k] = bp(rng.standard_normal(k), 3000, 0.9) * np.exp(-np.arange(k) / (0.0012 * SR))
+    return (shell * 0.55 + wires * 0.8 * snappy + stick * 0.5) * amp_of(vel) * 0.45
+
+
+def cymbal(vel, rng, length=2.6, bright=1.0):
+    """Suspended / clash cymbal: dense inharmonic shimmer + noise wash.  Mono."""
+    n = ns(length)
+    t = tvec(n)
+    fr = np.exp(rng.uniform(math.log(2600), math.log(11500), 46))
+    am = rng.uniform(0.3, 1.0, fr.size)
+    tt = rng.uniform(0.35, 1.0, fr.size) * length * 0.55
+    x = modal(list(fr), list(am), list(tt), n, attack=0.0015, phases=rng.uniform(0, 6, fr.size))
+    x /= math.sqrt(fr.size)
+    wash = hp(rng.standard_normal(n), 3500) * np.exp(-t / (0.22 * length))
+    crash = bp(rng.standard_normal(n), 5200, 0.7) * np.exp(-t / 0.05)
+    y = x * 0.9 + wash * 0.35 + crash * 0.5 * vel
+    y = hshelf(y, 7000, -6.0 * (1.2 - bright))
+    return y * amp_of(vel) * 0.3
+
+
+def spoons(vel, rng):
+    """Irish spoons: two bowls clacking (a bright double click with a short ring)."""
+    n = ns(0.12)
+    out = np.zeros(n)
+    for j, (dt, a) in enumerate(((0.0, 1.0), (0.0045 + 0.002 * rng.random(), 0.6))):
+        f = rng.uniform(2700, 3300) * (1.0 if j == 0 else 1.12)
+        m = modal([f, f * 1.83, f * 2.71], [1.0, 0.5, 0.25], [0.035, 0.02, 0.012], n - ns(dt),
+                  attack=0.0002, phases=rng.uniform(0, 1, 3))
+        k = ns(0.003)
+        m[:k] += hp(rng.standard_normal(k), 3000) * 0.5
+        out[ns(dt):] += m * a
+    return out * amp_of(vel) * 0.5

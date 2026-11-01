@@ -1,0 +1,147 @@
+# The ship's radio — played line by line in the little radio box while Pip sails. 1–3 lines each, no choices,
+# no commands except !wait. Families are picked at random by prefix (radio_tern_morning -> radio_tern_morning_1, _2 …).
+# Style: crackly, clipped, "Saltmoss to Sally Mae, over."
+
+# ------------------------------------------------------------------ Captain Tern through the day
+=== radio_tern_morning_1
+@tern neutral: Brinecliff Belle to Sally Mae. Morning, grandkid. My pots are wet. Yours? Over.
+
+=== radio_tern_morning_2
+@tern smug: Belle to Sally Mae. Three strings down before you'd finished your breakfast. Over.
+
+=== radio_tern_morning_3
+@tern neutral: Belle to Sally Mae. Swell's from the north-west. Keep her bow to it. Over.
+
+=== radio_tern_morning_4
+@tern neutral: Belle here. Saw your lights go on. Thought you'd sleep through the season. Over.
+
+=== radio_tern_morning_5
+@tern thinking: Belle to Sally Mae. Your gran was out before the gulls, every day. {p}Just saying. Over.
+
+=== radio_tern_midday_1
+@tern smug: Belle to Sally Mae. Hauled. Heavy. Won't say how heavy. Over.
+
+=== radio_tern_midday_2
+@tern neutral: Belle to Sally Mae. Kelp Reach is lively. Don't sit in it. Over.
+
+=== radio_tern_midday_3
+@tern neutral: Belle here. Lunch is a sandwich and a sulk. Over.
+
+=== radio_tern_midday_4
+@tern smug: Belle to Sally Mae. Is that you drifting, or are you fishing? Hard to tell from here. Over.
+
+=== radio_tern_midday_5
+@tern neutral: Belle to Sally Mae. Big red one in the Deep. {p}Had your name on it. I crossed it out. Over.
+
+=== radio_tern_evening_1
+@tern neutral: Belle to Sally Mae. Light's going. Haul what you've got and come in. Over.
+
+=== radio_tern_evening_2
+@tern smug: Belle heading in. Hold's full. {p}Mostly. Over.
+
+=== radio_tern_evening_3
+@tern neutral: Belle to Sally Mae. Don't fish the dark for pride. Pride doesn't float. Over.
+
+=== radio_tern_evening_4
+@tern thinking: Belle to Sally Mae. {p}Decent day, grandkid. {pp}I said decent. Over.
+
+# ------------------------------------------------------------------ Walter and the weather
+=== radio_walter_front_1
+@walter worried: Saltmoss to Sally Mae. Front moving in by mid-afternoon, skipper. Glass is dropping. Over.
+
+=== radio_walter_front_2
+@walter neutral: Saltmoss to all boats. Weather's turning after lunch — squalls from the west. Haul early. Over.
+
+=== radio_walter_front_3
+@walter worried: Saltmoss to Sally Mae. I don't like the look of those clouds. Front's coming. Be home by dark. Over.
+
+=== radio_walter_front_4
+@walter neutral: Harbour to Sally Mae. My moustache is curling, skipper. That means rain by three. Over.
+
+=== radio_walter_clear_1
+@walter happy: Saltmoss to Sally Mae. Fine afternoon ahead, skipper. Glass is steady. Over.
+
+=== radio_walter_clear_2
+@walter happy: Harbour to all boats. Clear skies till dusk. Make hay. Or crab. Over.
+
+=== radio_walter_clear_3
+@walter neutral: Saltmoss to Sally Mae. Wind's dropped. Sea's like a plate. Lovely. Over.
+
+=== radio_walter_clear_4
+@walter laugh: Saltmoss to Sally Mae. HAR! Sun's out, gulls are fat, nothing to report. Over.
+
+# ------------------------------------------------------------------ Nell from the counter
+=== radio_nell_market_1
+@nell happy: Salty Puffin to Sally Mae! Customers are asking for crab, {name}. Lots of crab. Over!
+
+=== radio_nell_market_2
+@nell neutral: Nell here. Cod's selling, herring's not. Just so you know. Over and— how do I— over.
+
+=== radio_nell_market_3
+@nell happy: Puffin to Sally Mae! Someone wants halibut. A WHOLE halibut. Over!
+
+=== radio_nell_market_4
+@nell laugh: Salty Puffin here. The queue's past the post office! Bring everything! Over!
+
+=== radio_nell_market_5
+@nell thinking: Nell to Sally Mae. Is this on? Walter, is it— oh. Hello, {name}! Fish, please. Over.
+
+# ------------------------------------------------------------------ quota met
+=== radio_quota_1
+@walter happy: Saltmoss to Sally Mae. That's the quota, skipper! Chalk tick's going on now. Over.
+
+=== radio_quota_2
+@walter laugh: HAR! Quota met! Your gran would say "about time". Then she'd buy the first round. Over.
+
+=== radio_quota_3
+@walter happy: Harbour to Sally Mae. Quota's in. Everything from here is gravy. Crab gravy. Over.
+
+=== radio_quota_4
+@walter smug: Saltmoss to Sally Mae. Quota met. The Captain's pretending he didn't hear. Over.
+
+# ------------------------------------------------------------------ the Big Blow
+=== radio_blow_call
+@walter worried: Saltmoss to Sally Mae. Skipper, listen. The storm's coming in fast and the Belle's not answering. Over.
+!wait 1.2
+@tern worried: {s}Belle to anyone. Belle to anyone.{/s} Engine's dead. Grey Deep, north of the wreck. Ice on my rails and the sea's rising.{p} Not asking for help. Telling you where I am. Over.
+!wait 0.8
+@walter determined: Sally Mae — I'm firing up the tug but she's slow. If you're nearer, get a line on him and bring him home. Bow into every wave. Over.
+
+=== radio_blow_hooked
+@tern surprised: Line's on. {p}Line's on! Belle to Sally Mae — you've got me. Take it slow, grandkid. Bow into it. Over.
+@tern neutral: And if you tell the harbourmaster I sounded pleased, I'll deny it. Over.
+
+=== radio_blow_home
+@walter laugh: Saltmoss to Sally Mae — I see your lights! {s}HAR!{/s} Harbour mouth's dead ahead, skipper. Ease her in.
+@walter happy: Nell's got the stove on. Both of you, berth up and get inside. Over.
+
+# ------------------------------------------------------------------ beyond the fog
+=== radio_fog_lane_1
+@walter surprised: Saltmoss to Sally Mae. Skipper — the fog bank's… opening. There's a lane through it, clear as a road. Over.
+
+=== radio_fog_lane_2
+@walter worried: Harbour to Sally Mae. A lane's showing in the fog, north. Your gran's chart was right. Mind yourself out there. Over.
+
+=== radio_fog_lane_3
+@walter neutral: Saltmoss to Sally Mae. New lane in the fog. Take it slow and come back with a story for me. Over.
+
+=== radio_ice_cold_1
+@walter worried: Saltmoss to Sally Mae. It's bitter up there, skipper. Keep the mallet handy — ice on the rails builds fast. Over.
+
+=== radio_ice_cold_2
+@walter neutral: Harbour to Sally Mae. Nell says wear the scarf. I say wear two. Mind the cold. Over.
+
+=== radio_ice_cold_3
+@walter worried: Saltmoss to Sally Mae. If your fingers go numb, come home. The crab'll keep. You won't. Over.
+
+=== radio_queen_1
+@walter worried: Saltmoss to Sally Mae. Glass is falling off the shelf, skipper. There's a storm over the Ice tonight. {p}If you're going, go now. Over.
+
+=== radio_queen_2
+@tern neutral: Belle to Sally Mae. Storm brewing north, over the ice. {pp}Your gran went out in one like it. {p}Never said why. Over.
+
+=== radio_queen_3
+@tern thinking: Belle to Sally Mae. Grandkid. Sea's gone the wrong colour up north. Something's moving under it. {p}Over.
+
+=== radio_queen_4
+@walter worried: Harbour to Sally Mae. Storm tonight over the Ice Shelf. Inkwell's pacing. Says it's "the hour of the Queen". {p}He's probably right. Over.

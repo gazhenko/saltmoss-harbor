@@ -50,6 +50,14 @@ namespace Saltmoss
                 D.hour += Time.deltaTime * GameMinutesPerSecond / 60f;
                 if (Mathf.FloorToInt(before) != Mathf.FloorToInt(D.hour)) HourChanged?.Invoke(D.hour);
                 if (D.hour >= 24f) PassOut();
+                // a front rolls in on the afternoons that have one
+                if (D.frontDay == D.day && D.hour >= D.frontHour && D.weather < D.frontWeather)
+                {
+                    D.weather = D.frontWeather;
+                    GameState.Say(D.weather >= (int)Weather.Storm ? "The storm's arrived! The sea's turning ugly." : "The front's here — the wind's getting up!");
+                    AudioDirector.Play("thunder", PlayerController.I != null ? PlayerController.I.transform.position : Vector3.zero, 0.7f, 0.1f);
+                    GameState.Notify();
+                }
             }
             var dc = DayCycle.I;
             if (dc != null && !dc.frozen) dc.hour = D.hour;
@@ -57,6 +65,12 @@ namespace Saltmoss
         }
 
         float moodTimer;
+
+        /// <summary>A cue that wins over the mood music for a while (the Queen rising).</summary>
+        public static string MusicOverride;
+
+        /// <summary>The expansion's cue if it's in the bank, else the old one.</summary>
+        static string Cue(string want, string fallback) => AudioDirector.Bank != null && AudioDirector.Bank.Get(want) != null ? want : fallback;
 
         void UpdateMood()
         {
@@ -69,13 +83,40 @@ namespace Saltmoss
             float rough = 0f;
             var p = PlayerController.I;
             if (p != null && SeaState.I != null) rough = SeaState.I.Roughness01(p.transform.position);
+            if (!string.IsNullOrEmpty(MusicOverride)) { AudioDirector.I.Music(MusicOverride); return; }
+            var boat = BoatController.I;
+            var far = boat != null && p != null ? boat.ZoneAt(p.transform.position) : Zone.Shallows;
+            // past the fog bank: out along a lane, or at one of the far places
+            bool beyond = far >= Zone.Skerry || (boat != null && p != null
+                          && Vector2.Distance(new Vector2(p.transform.position.x, p.transform.position.z), boat.harbourMouth) > boat.worldRadius - 40f);
+            if (far == Zone.Ice)
+            {
+                AudioDirector.I.Music(Cue("ice_shelf", "sea_calm"));
+                AudioDirector.I.Ambience(Cue("amb_ice", "amb_sea_calm"), w >= Weather.Showers ? "amb_rain_roof" : null);
+                AudioDirector.I.StormAmount(rough);
+                return;
+            }
+            if (beyond && w < Weather.Squalls)
+            {
+                AudioDirector.I.Music(Cue("fog_sea", "sea_calm"));
+                AudioDirector.I.Ambience("amb_sea_calm");
+                AudioDirector.I.StormAmount(rough);
+                return;
+            }
+            if (place == Place.Town && Festival.On && (boat == null || !boat.Aboard))
+            {
+                AudioDirector.I.Music(Cue("lantern_night", "town_night"));
+                AudioDirector.I.Ambience(Cue("amb_festival", "amb_harbor_night"));
+                return;
+            }
             switch (place)
             {
                 case Place.Shop: AudioDirector.I.Music("shop"); AudioDirector.I.Ambience("amb_harbor_day", w >= Weather.Showers ? "amb_rain_roof" : null); break;
                 case Place.Museum: AudioDirector.I.Music("museum"); AudioDirector.I.Ambience("amb_shop"); break;
                 case Place.Sea:
                     bool stormy = (w >= Weather.Squalls && rough > 0.3f) || rough > 0.75f;
-                    AudioDirector.I.Music(stormy ? "sea_storm" : "sea_calm");
+                    if (Rival.Towing || (Rival.BlowOn && stormy)) AudioDirector.I.Music(Cue("big_blow", "sea_storm"));
+                    else AudioDirector.I.Music(stormy ? "sea_storm" : Season.Day > 0 && !night ? Cue("season_sea", "sea_calm") : "sea_calm");
                     AudioDirector.I.Ambience(stormy ? "amb_sea_storm" : "amb_sea_calm", w >= Weather.Showers ? "amb_rain_roof" : null);
                     AudioDirector.I.StormAmount(rough);
                     break;
@@ -109,10 +150,36 @@ namespace Saltmoss
             D.hour = 6.25f;
             D.weather = D.forecast;
             D.forecast = RollWeather(D.day + 1);
+            RollFront();
             D.nellSalesToday = 0f;
             DayStarted?.Invoke();
             GameState.Save();
         }
+
+        /// <summary>
+        /// Some fair mornings turn by mid-afternoon: a front brings the weather two steps rougher. Walter calls it on
+        /// the radio at midday and the forecast board shows it.
+        /// </summary>
+        static void RollFront()
+        {
+            var D = GameState.D;
+            D.frontDay = -1;
+            var r = new System.Random(D.day * 4513 + 7);
+            if (D.day > 3 && D.weather <= (int)Weather.Showers && r.NextDouble() < 0.3)
+                ForceFront(13f + (float)r.NextDouble() * 3f, Mathf.Min((int)Weather.Storm, D.weather + 2 + (r.NextDouble() < 0.3 ? 1 : 0)));
+        }
+
+        /// <summary>A front arrives today at this hour (the Big Blow uses this for its storm).</summary>
+        public static void ForceFront(float hour, int weather)
+        {
+            var D = GameState.D;
+            D.frontDay = D.day;
+            D.frontHour = hour;
+            D.frontWeather = weather;
+        }
+
+        /// <summary>True while today's front is still on its way.</summary>
+        public static bool FrontComing => GameState.D.frontDay == GameState.D.day && GameState.D.hour < GameState.D.frontHour;
 
         public static int RollWeather(int day)
         {

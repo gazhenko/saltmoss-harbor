@@ -1,0 +1,308 @@
+# Captain Tern — Neighbours: daily chat, gifts and the story chain (after the Big Blow; Gran's first season on the Belle; staying).
+# Entry nodes: tern_chat, tern_gift, tern_story1, tern_story2, tern_story3. tern_hub (season.txt) should route to these:
+#   !if hearts:tern>=2 and flag:blow_done and !flag:tern_story1 -> tern_story1
+#   !if hearts:tern>=5 and flag:tern_story1 and !flag:tern_story2 and flag:season1_done -> tern_story2
+#   !if hearts:tern>=8 and flag:tern_story2 and !flag:tern_story3 and seasonwon>=1 -> tern_story3
+#   !if hearts:tern>=8 and flag:tern_story2 and !flag:tern_story3 and season>=2 -> tern_story3
+#   ? How are things? -> tern_chat        ? I brought you something -> tern_gift
+
+=== tern_more
+? Something else -> tern_hub
+? That's all, Captain -> tern_bye_friends
+
+=== tern_bye_friends
+@tern neutral: Aye. [smug]Mind the swell.
+!gesture tern Nod
+
+# ------------------------------------------------------------------ daily chat
+=== tern_chat
+!event daily tern
+!if storm -> tern_chat_storm
+!if hour>=19 -> tern_chat_tucked
+!if hearts:tern>=8 -> tern_chat_t3
+!if hearts:tern>=5 -> tern_chat_t2
+!if hearts:tern>=2 -> tern_chat_t1
+-> tern_chat_t0
+
+=== tern_chat_t0
+!random tern_chat_biscuit tern_chat_gulls tern_chat_fine tern_chat_walter tern_chat_news
+
+=== tern_chat_t1
+!random tern_chat_biscuit tern_chat_gulls tern_chat_fine tern_chat_chowder tern_chat_whistle tern_chat_retired tern_chat_cough tern_chat_news
+
+=== tern_chat_t2
+!random tern_chat_chowder tern_chat_whistle tern_chat_cough tern_chat_bowline tern_chat_brinecliff tern_chat_rules tern_chat_news
+
+=== tern_chat_t3
+!random tern_chat_bowline tern_chat_brinecliff tern_chat_rules tern_chat_salt tern_chat_oneseason tern_chat_grandkid tern_chat_news
+
+=== tern_chat_news
+!if flag:tern_story3 -> tern_chat_wrote
+!if fog>=1 -> tern_chat_fog
+!if seasonwon>=1 -> tern_chat_cup
+!if flag:blow_rescued -> tern_chat_towed
+!if flag:blow_done -> tern_chat_walrus_tow
+-> tern_chat_fine
+
+=== tern_chat_biscuit
+@tern neutral: Breakfast. Black coffee, hard biscuit. Same forty years.
+@tern smug: Nothing wrong with the biscuit. [thinking]Something wrong with my teeth.
+-> tern_more
+
+=== tern_chat_gulls
+@tern angry: Gulls on the Belle's rail. Told 'em. They don't listen.
+@tern neutral: Nothing listens on a tern's boat but the engine. [thinking]Sometimes.
+-> tern_more
+
+=== tern_chat_fine
+@tern neutral: Weather's fine. [thinking]Don't trust it.
+@tern smug: Fine weather's just a storm having a rest.
+-> tern_more
+
+=== tern_chat_walter
+@tern neutral: Walter talks too much. [smug]Good harbourmaster, though.
+@tern angry: Don't tell him I said the second part.
+-> tern_more
+
+=== tern_chat_chowder
+@tern thinking: Nell's chowder. Hrm. [neutral]Had four bowls. For comparison.
+@tern smug: Still comparing.
+-> tern_more
+
+=== tern_chat_whistle
+@tern angry: The crab child asked to blow my whistle. Nobody blows the whistle.
+@tern neutral: …She blew the whistle. Once. [smug]Fine. She's got lungs.
+-> tern_more
+
+=== tern_chat_retired
+@tern angry: Marge calls me "Captain Tern (retired)". To my face.
+@tern smug: I write it on the letters. She reads the letters. [neutral]Fair.
+-> tern_more
+
+=== tern_chat_cough
+@tern worried: The Belle's engine coughed this morning. Just a cough.
+@tern determined: Boats cough. [smug]Mine coughs with character.
+-> tern_more
+
+=== tern_chat_bowline
+@tern neutral: Your gran could tie a bowline behind her back. Taught me.
+@tern thinking: Took a season. [smug]I'm slow with knots. Fast with everything else.
+-> tern_more
+
+=== tern_chat_brinecliff
+@tern neutral: Brinecliff's a fine harbour. Big. Busy. [sad]Nobody says good morning.
+@tern smug: Here, I can't get down the pier without six of 'em.
+-> tern_more
+
+=== tern_chat_rules
+@tern thinking: Forty years at sea. Know what I've learned? [neutral]Keep your pots marked and your mouth shut.
+@tern laugh: Hah. [smug]Half of it, anyway.
+-> tern_more
+
+=== tern_chat_salt
+@tern neutral: Hrm. [smug]You've got the salt, puffin.
+@tern angry: Took me a while to say it. Don't make me say it twice.
+-> tern_more
+
+=== tern_chat_oneseason
+@tern thinking: I came out of retirement for a season. One.
+@tern neutral: I've lost count. [smug]Blame the chowder.
+-> tern_more
+
+=== tern_chat_grandkid
+@tern sad: If I'd had a grandkid — well. [neutral]Didn't. Sea instead.
+@tern happy: Suppose Gran's lent me hers for a bit. [angry]Don't tell Walter. He'll say HAR.
+-> tern_more
+
+=== tern_chat_storm
+@tern worried: Blowing up. Don't go out.
+@tern angry: I mean it. [neutral]I've been towed home once. Not twice.
+-> tern_more
+
+=== tern_chat_tucked
+@tern sleepy: Belle's tucked in. Pier's quiet.
+@tern neutral: Best hour of the day. [angry]Don't tell anybody I said something was best.
+-> tern_more
+
+=== tern_chat_towed
+@tern neutral: You towed me home. [sad]I haven't forgotten.
+@tern angry: I won't say it again. [neutral]I've said it now. It's said.
+-> tern_more
+
+=== tern_chat_walrus_tow
+@tern angry: Walter towed me in. A walrus. In a harbour launch. [sad]Singing.
+@tern neutral: He's still singing. [smug]It's a long song.
+-> tern_more
+
+=== tern_chat_cup
+@tern angry: You've got a cup. MY cup.
+@tern smug: Fine. Keep it polished. [determined]I'll have it back next season.
+-> tern_more
+
+=== tern_chat_fog
+@tern thinking: Past the fog, eh. Gran went out there. Came back quiet.
+@tern neutral: You came back loud. [smug]Good.
+-> tern_more
+
+=== tern_chat_wrote
+@tern smug: Brinecliff wrote. Asked when I'm coming back.
+@tern neutral: Told 'em the post's slow out here. [happy]It isn't.
+-> tern_more
+
+# ------------------------------------------------------------------ gifts
+=== tern_gift
+!event gift tern
+!if var:gift_reaction==none -> tern_gift_none
+!if var:gift_reaction==again -> tern_gift_again
+!if var:gift_id==red_king -> tern_gift_redking
+!if var:gift_id==gold_doubloon -> tern_gift_doubloon
+!if var:gift_id==sextant -> tern_gift_sextant
+!if var:gift_reaction==loved -> tern_gift_loved
+!if var:gift_reaction==liked -> tern_gift_liked
+!if var:gift_reaction==disliked -> tern_gift_disliked
+-> tern_gift_neutral
+
+=== tern_gift_redking
+@tern surprised: Red king. Hrm. [smug]Fine crab. Good shell. Heavy.
+@tern neutral: I'm not smiling. [happy]The bill does that.
+-> tern_more
+
+=== tern_gift_doubloon
+@tern surprised: Doubloons! Pirates. [laugh]Hah!
+@tern neutral: I'll keep one in my pocket. Luck. [smug]Not that I believe in luck. I do.
+-> tern_more
+
+=== tern_gift_sextant
+@tern sad: A sextant. Hrm. [neutral]Your gran had one on the Belle. Shot the sun every noon.
+@tern happy: Taught me that, too. [neutral]Thank you, puffin. Properly.
+!gesture tern Nod
+-> tern_more
+
+=== tern_gift_loved
+@tern surprised: {gift}. For me. [neutral]Hrm. [smug]Good.
+@tern happy: Good, that's — yes. Thank you. [angry]Stop looking at me.
+-> tern_more
+
+=== tern_gift_liked
+@tern smug: {gift}. Decent. [neutral]Could've caught one myself. [happy]Didn't, though. Ta.
+-> tern_more
+
+=== tern_gift_neutral
+@tern thinking: {gift}. Hrm. [neutral]Right. [smug]I'll find it a shelf. The Belle's got one shelf. It'll fight the biscuits.
+-> tern_more
+
+=== tern_gift_disliked
+@tern angry: An urchin. [worried]Sat on one, years back. Still think about it.
+@tern neutral: Take it away. [angry]Gift noted. Noted!
+-> tern_more
+
+=== tern_gift_none
+@tern neutral: Nothing. Fine. [smug]Saves me saying thank you. I'm bad at it.
+-> tern_more
+
+=== tern_gift_again
+@tern angry: Another? One a day. [neutral]Any more and I'll owe you. [smug]I don't like owing.
+-> tern_more
+
+# ------------------------------------------------------------------ story 1: after the Big Blow
+=== tern_story1
+!if flag:blow_rescued -> tern_story1_rescued
+-> tern_story1_missed
+
+=== tern_story1_rescued
+@tern neutral: Puffin. Sit. [angry]Don't sit, the pier's wet. Stand there.
+@tern sad: The Blow. Engine dead in the Deep, waves over the wheelhouse. Forty years at sea.{p} I thought, that's it, then. That's the Belle done.
+@tern neutral: And a torch comes out of the dark. Little boat, big waves. [smug]Steering like a lunatic. [sad]Steering like your gran.
+@tern thinking: Said nothing on the radio but "hold on, Captain". [neutral]I held on. Hrm.
+-> tern_story1_join
+
+=== tern_story1_missed
+@tern angry: Puffin. Walter towed me in. Walter! A walrus in a harbour launch, singing!
+@tern neutral: I'm not sore you weren't out there. [sad]I'm sore I needed anyone. Forty years. First time I've been towed.
+@tern thinking: Your gran would've laughed. [smug]Then cast off before anybody told her not to. [neutral]You stayed in. That's sense. She never had any.
+-> tern_story1_join
+
+=== tern_story1_join
+@tern thinking: I came here to see if Gran's grandkid had the salt. [neutral]Didn't know what I expected. Not somebody who stands on a pier in the rain listening to an old tern.
+@tern sad: {pp}I was hard on you, early. Quotas. Tallies. [neutral]That's how I was taught. It's not how she taught.
+? How did Gran teach? -> tern_story1_how
+? You weren't that hard -> tern_story1_hard
+
+=== tern_story1_how
+@tern smug: Badly. [laugh]Hah. [neutral]Showed you once, then stood back and let you make a mess. Then had tea. [happy]It worked.
+-> tern_story1_end
+
+=== tern_story1_hard
+@tern angry: I was. [neutral]I know I was. [smug]Don't argue with your elders. It's one of my rules. I've got nine.
+-> tern_story1_end
+
+=== tern_story1_end
+@tern happy: You've got the salt. [angry]I'm not saying that again. [neutral]Now go and fish. Tally's not going to fill itself.
+!jingle jingle_story
+!flag tern_story1
+!hearts tern 10
+-> tern_more
+
+# ------------------------------------------------------------------ story 2: Gran's first season on the Belle
+=== tern_story2
+@tern thinking: The Belle's first season. Forty-odd years ago. [neutral]I was green as kelp. So was she.
+@tern neutral: Your gran came up the Brinecliff pier in a sou'wester too big for her and said, "I hear you need a hand. I've got two, and they're better than yours."
+@pip laugh: She said that?
+@tern smug: Word for word. I said the Belle didn't take puffins. [laugh]She was aboard before I'd finished the sentence.
+@tern neutral: First week she fell in twice. Second week she caught more than me. [angry]Third week she caught more than me AND fixed the winch.
+@tern sad: End of the season we had a crab the size of a dinner table and a boat that smelled of her chowder. [neutral]Terrible chowder. [smug]Said so. She threw a boot.
+@tern thinking: I asked her to stay on. She said Saltmoss had a boat that needed her more. The Sally Mae. [neutral]I said that's a daft name. She threw the other boot.
+? Did you keep in touch? -> tern_story2_touch
+? She never told me about the Belle -> tern_story2_never
+
+=== tern_story2_touch
+@tern neutral: Letters. One a year. [sad]Same every time: "Still afloat? Still grumpy? Come and see the harbour." [thinking]Never did. Work. Always work.
+-> tern_story2_end
+
+=== tern_story2_never
+@tern sad: No. She wouldn't. Wasn't a boaster. [smug]I'm the boaster. That's why you're hearing it.
+-> tern_story2_end
+
+=== tern_story2_end
+@tern happy: One season, puffin. [sad]Best crew I ever had. [neutral]Forty years of crew since, and that's still true. [angry]Don't repeat that on my pier.
+!if flag:season1_done -> tern_story2_marker
+-> tern_story2_done
+
+=== tern_story2_marker
+@tern thinking: Her string marker. Red and white. Sat in the Belle's wheelhouse all those years. [neutral]Felt right, it coming home. Hrm.
+-> tern_story2_done
+
+=== tern_story2_done
+!jingle jingle_story
+!flag tern_story2
+!hearts tern 10
+-> tern_more
+
+# ------------------------------------------------------------------ story 3: staying
+=== tern_story3
+@tern neutral: Puffin. Got a letter. Brinecliff. [angry]Marge read it. Officially didn't. [neutral]Harbour board wants to know when the Belle's coming home.
+@pip worried: Are you going?
+@tern thinking: Forty years I've gone where the crab were. Never asked where home was. [neutral]Didn't need one. Had a boat.
+@tern smug: Then I come here for one season. To beat a puffin. [angry]Haven't managed it properly yet.
+@tern sad: And a walrus says good morning every day. An otter feeds me. A pelican reads my post. [neutral]A crab child blows my whistle.
+@tern neutral: {pp}Wrote back this morning. "The Belle's berthed at Saltmoss. Permanent. Send my boots."
+? You're staying! -> tern_story3_staying
+? Walter will be thrilled -> tern_story3_walter
+
+=== tern_story3_staying
+@tern angry: Don't make a noise about it. [neutral]I'm staying because the crab's good. [smug]And the chowder. [happy]And — hrm. The rest.
+-> tern_story3_end
+
+=== tern_story3_walter
+@tern smug: Walter will say "HAR" and I'll pretend I didn't hear. [neutral]That's the arrangement. It's a good arrangement.
+-> tern_story3_end
+
+=== tern_story3_end
+@tern neutral: Your gran asked me every year. "Come and see the harbour." [sad]Took me forty years and her grandkid.
+@tern happy: Here I am, Gran. [neutral]Nice harbour.
+@tern determined: Next season, puffin. [smug]I'll have that cup back. Then the one after. [happy]Plenty of seasons. I'm staying.
+!gesture tern Nod
+!jingle jingle_story
+!flag tern_story3
+!hearts tern 10
+-> tern_more

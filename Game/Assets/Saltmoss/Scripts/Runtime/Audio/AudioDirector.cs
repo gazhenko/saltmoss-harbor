@@ -62,6 +62,8 @@ namespace Saltmoss
             musicIdx = 1 - musicIdx;
             var a = music[musicIdx];
             a.clip = clip;
+            // the Queen's theme and the Grand Opening march are composed to end, not loop
+            a.loop = cue != "queen" && cue != "grand_opening";
             a.volume = 0f;
             if (clip != null) a.Play();
         }

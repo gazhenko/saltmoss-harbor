@@ -1,0 +1,165 @@
+# Lantern Night (spec §4.5). Marge announces it from her hub; during the festival the code routes each hub to lantern_<who>;
+# at 21:00 the code plays lantern_release. The story chains pay off here if they're done.
+
+# ------------------------------------------------------------------ the announcement (Marge's hub trigger)
+=== lantern_announce
+@marge happy: {name}! Stop whatever you're doing; this is {b}official{/b}. [smug]I have a notice.
+@marge neutral: "Lantern Night. The day after tomorrow, on the pier, from dusk. Paper lanterns, chowder, music; all welcome." [happy]Semicolons by me.
+@marge neutral: The whole harbour comes. At nine we each send a lantern out on the water, for somebody.
+@marge sad: Your gran always sent two. One for the harbour, she said, and one for whoever's not here.
+@marge neutral: The Otter Twins are bringing their cart for the chowder contest. [worried]I haven't told Nell about the fairy lights.
+@pip happy: I'll be there!
+@marge happy: Of course you will, dear. [smug]I've put you on the notice.
+!flag lantern_announced
+-> marge_more
+
+# ------------------------------------------------------------------ Walter
+=== lantern_walter
+!mumble walter
+@walter happy: Lantern Night, skipper! [smug]Best night of the year. I've said that every year and been right every year.
+!if flag:walter_story3 -> lantern_walter_badge
+!if flag:walter_story1 -> lantern_walter_cap
+@walter neutral: Your gran always sent two lanterns. [sad]One for the harbour. One for whoever's not here.
+@walter happy: Tonight I'll send one for her, if you'll send the other. [laugh]Now go and get some chowder before Nell starts giving it to the gulls.
+
+=== lantern_walter_badge
+@walter happy: Got the badge on. [smug]Good. Brass puffin by lantern light. She'd have liked that.
+@walter sad: First Lantern Night I've looked forward to in years, skipper. [happy]Don't let me stand here getting soft. Nine o'clock. End of the pier.
+
+=== lantern_walter_cap
+@walter smug: Polished the cap twice today. Once for the festival. [happy]Once because you'd be looking for it.
+@walter neutral: Go on, enjoy yourself. [laugh]Find me at nine. The lanterns don't wait, and neither does the tide.
+
+# ------------------------------------------------------------------ Nell and the chowder contest
+=== lantern_nell
+!mumble nell
+!if flag:nell_story3 -> lantern_nell_win
+-> lantern_nell_lose
+
+=== lantern_nell_win
+@nell surprised: {name}! {name}, come here! [laugh]Look! LOOK!
+@narrator neutral: On the counter, a rosette the size of a dinner plate: "LANTERN NIGHT CHOWDER CHAMPION."
+!sfx crowd_cheer
+@nell laugh: Ten years! Year ten! [happy]The judges went quiet, and then Rollo asked for the recipe!
+@rosa happy: We came second —
+@rollo happy: — and it was delicious —
+@rosa laugh: — and we're taking the urchin idea home with us!
+@nell smug: Over my cold ladle. [happy]Come here, Rosa. Group hug. Rollo, you too. Mind the pot.
+@nell sad: {pp}I shut my eyes for the first taste. [happy]More pepper. [laugh]She'd have said more pepper, and she'd have been right.
+@nell happy: Here, love. Champion's bowl. On the house. [laugh]Everything's on the house. I'm a champion!
+
+=== lantern_nell_lose
+@nell happy: {name}! Have you had a bowl? Have the twins' too, they're lovely. [sad]They won. Again.
+@rosa worried: We're sorry, Nell —
+@rollo worried: — well, not sorry, exactly —
+@rosa laugh: — sorry-ish!
+@nell laugh: Ha! Sorry-ish! [happy]It was the cream. It's always the cream.
+@nell smug: Next year I'll have a secret. [thinking]I've been working on one. [happy]And everyone said mine was the best losing chowder on the coast. That's a category now.
+@nell happy: Go on, have a bowl of each. [laugh]Tell me mine's nicer. Lie if you have to. It's Lantern Night.
+
+# ------------------------------------------------------------------ Marge
+=== lantern_marge
+!mumble marge
+!if flag:marge_story3 -> lantern_marge_sea
+@marge happy: Look at it, dear. The whole pier lit up like a sentence with too many semicolons. [smug]Which is to say, perfectly.
+@marge neutral: I've a lantern for everyone who wrote a letter and didn't get an answer. [thinking]It's a large lantern.
+@marge smug: And Walter's wearing the ironed scarf. [happy]He hasn't noticed. Don't tell him.
+
+=== lantern_marge_sea
+@marge happy: The Captain has made me a lantern. It says "FOR THE SEA" on one side and "MARGE" on the other.
+@marge sad: Nobody's ever made me a lantern. [smug]I've put it on the notice board. Temporarily. Till nine.
+@marge neutral: She's told the whole pier I'm the Sea. [worried]Walter said he'd always suspected. [happy]He hadn't. But it was kind.
+
+# ------------------------------------------------------------------ Professor Inkwell
+=== lantern_inkwell
+!mumble inkwell
+!if flag:inkwell_story3 -> lantern_inkwell_verdict
+@inkwell happy: Paper lanterns! Floating stars! [thinking]I've tried to catalogue them. They keep moving.
+@inkwell smug: I've brought the telescope. [laugh]Everyone wants a go. Shelby pointed it at Nell's pot.
+@inkwell sad: Your gran liked this night best of all. [happy]She said it was the one night the sea got given something back.
+
+=== lantern_inkwell_verdict
+@inkwell determined: Attention! Attention, everyone! [happy]Well — you, {name}. The others have heard it four times.
+@inkwell neutral: "The Society is pleased to admit the Tidewrack Museum, Saltmoss Harbour, as a Corresponding Museum of the Royal Society of Marine Curiosities."
+!sfx crowd_cheer
+@inkwell laugh: They cheered! [thinking]Walter cheered loudest. Walter, who won't lend me his cap!
+@inkwell sad: I've a lantern for the lumpsucker. [happy]And one for the jar. [laugh]And one for the drip, which has been very patient.
+
+# ------------------------------------------------------------------ Shelby
+=== lantern_shelby
+!mumble shelby
+!if flag:shelby_story3 -> lantern_shelby_clawdius
+@shelby laugh: {name}! Look at ALL the lanterns! [happy]I've got one! It's got a puffin on it! I drew it!
+@shelby surprised: And I'm allowed to stay up till NINE. [smug]Nine! That's practically the middle of the night!
+@shelby happy: Mine's for the sea. [thinking]And for Clawdius, a bit. Don't tell him.
+
+=== lantern_shelby_clawdius
+@shelby surprised: {name}! Clawdius has got a lantern! A TINY one! [laugh]Marge made it! It's on his rock!
+@shelby happy: He's wearing my old shell and he's got a lantern and he's on the best rock. [smug]He looks SO pleased. For a crab.
+@shelby sad: {pp}Mine's for him. [happy]And for you. And for your gran, 'cause she showed me the whoosh.
+
+# ------------------------------------------------------------------ Captain Tern
+=== lantern_tern
+!if !flag:met_tern -> end
+!mumble tern
+!if flag:tern_story3 -> lantern_tern_staying
+@tern neutral: Festival. Hrm. [angry]Lot of noise. [neutral]Lot of lanterns.
+@tern smug: Brinecliff doesn't do this. [sad]Should. [neutral]Won't. [happy]Nell gave me a bowl for free. Nobody's given me anything for free in forty years.
+
+=== lantern_tern_staying
+@tern neutral: First Lantern Night as a local. [smug]Walter says I don't count till I've done ten.
+@tern angry: I'll do ten. [neutral]I'll do twenty. [happy]Then I'll complain about the noise like everyone else.
+@tern sad: Got a lantern for Gran. [neutral]Red and white. Like her marker. [smug]Don't look at me like that.
+
+# ------------------------------------------------------------------ Rosa and Rollo at the chowder stall
+=== lantern_twins
+@rosa happy: Welcome to the —
+@rollo happy: — Otter Twins' Travelling —
+@rosa laugh: — Chowder Cart! You must be —
+@rollo surprised: — the puffin captain! Nell talks about you —
+@rosa smug: — constantly. Here, try a bowl. It's mostly —
+@rollo laugh: — cream. We know. Everyone says so.
+@rosa happy: We love Nell's chowder, you know. It's got —
+@rollo sad: — heart. Ours has got —
+@rosa laugh: — fairy lights! Have a bowl. Then have hers. Then come back and tell us —
+@rollo happy: — that ours is nicer. Lie if you have to. It's Lantern Night!
+
+# ------------------------------------------------------------------ the release (code plays this at 21:00)
+=== lantern_release
+@narrator neutral: Nine o'clock. The music stops. The whole harbour is on the pier, each holding a paper lantern, and for a moment nobody says anything.
+@walter neutral: Right. [happy]Same as every year. Light it, think of someone, and let the tide do the rest.
+@nell happy: Mine's for every customer who ever said "and a bit more pepper".
+@marge neutral: Mine's for everyone who wrote a letter and never got an answer. [smug]The Sea is catching up.
+@inkwell happy: Mine's for the Society. [thinking]No — for the lumpsucker. [sad]For the jar.
+@shelby laugh: Mine's for CLAWDIUS! [happy]And the sea! And YOU!
+@rosa happy: Ours is for —
+@rollo happy: — everyone who came second!
+@rosa laugh: — which is a lovely place to be!
+!if flag:met_tern -> lantern_release_tern
+-> lantern_release_pip
+
+=== lantern_release_tern
+@tern neutral: Hrm. [sad]Mine's for a crew I had once. [neutral]Best I ever had. That's all.
+-> lantern_release_pip
+
+=== lantern_release_pip
+@walter neutral: {name}? [sad]Who's yours for, skipper?
+@pip sad: {pp}For Gran. [happy]For the harbour she kept. And for the kettle she'd want on.
+@walter sad: {pp}[happy]Put the kettle on. HAR. [neutral]Go on, then. Let it go.
+!sfx lantern_whoosh
+!event lantern_release
+@narrator neutral: Small lights slide out over black water, one after another, until the harbour mouth is a string of stars going somewhere.
+!wait 1.5
+@narrator neutral: Nobody speaks. Somewhere down the pier somebody hums the old shanty, and two or three others catch it up.
+!if flag:met_gus -> lantern_release_gus
+-> lantern_release_warm
+
+=== lantern_release_gus
+@narrator neutral: Far out past the fog bank, a single light blinks three times. Skerry Point, saying good night.
+-> lantern_release_warm
+
+=== lantern_release_warm
+@nell sad: {pp}[happy]Right. [laugh]Who wants chowder? There's a pot. There's always a pot.
+@shelby laugh: ME! [happy]And one for Clawdius!
+@walter happy: Lanterns lit, skipper. [smug]Every one of 'em. Come on. Your gran would've been first in the chowder queue.
+@pip happy: (The lanterns went all the way out. I watched till the last one was just a thought.)

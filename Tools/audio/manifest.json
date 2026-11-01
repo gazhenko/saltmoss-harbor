@@ -1,11 +1,59 @@
 [
   {
+    "file": "big_blow.ogg",
+    "kind": "music",
+    "seconds": 90.0,
+    "loop": true,
+    "lufs": -16.0,
+    "peak_db": -2.3
+  },
+  {
+    "file": "fog_sea.ogg",
+    "kind": "music",
+    "seconds": 120.0,
+    "loop": true,
+    "lufs": -15.96,
+    "peak_db": -4.04
+  },
+  {
+    "file": "grand_opening.ogg",
+    "kind": "music",
+    "seconds": 60.0,
+    "loop": false,
+    "lufs": -16.0,
+    "peak_db": -1.45
+  },
+  {
+    "file": "ice_shelf.ogg",
+    "kind": "music",
+    "seconds": 90.0,
+    "loop": true,
+    "lufs": -15.97,
+    "peak_db": -2.99
+  },
+  {
+    "file": "lantern_night.ogg",
+    "kind": "music",
+    "seconds": 120.0,
+    "loop": true,
+    "lufs": -15.99,
+    "peak_db": -2.83
+  },
+  {
     "file": "museum.ogg",
     "kind": "music",
     "seconds": 80.0,
     "loop": true,
     "lufs": -15.99,
     "peak_db": -1.94
+  },
+  {
+    "file": "queen.ogg",
+    "kind": "music",
+    "seconds": 70.0,
+    "loop": false,
+    "lufs": -16.0,
+    "peak_db": -2.64
   },
   {
     "file": "sea_calm.ogg",
@@ -22,6 +70,14 @@
     "loop": true,
     "lufs": -15.99,
     "peak_db": -1.89
+  },
+  {
+    "file": "season_sea.ogg",
+    "kind": "music",
+    "seconds": 100.0,
+    "loop": true,
+    "lufs": -15.99,
+    "peak_db": -2.46
   },
   {
     "file": "shop.ogg",
@@ -88,12 +144,36 @@
     "peak_db": -1.39
   },
   {
+    "file": "jingle_discovery.ogg",
+    "kind": "jingle",
+    "seconds": 4.6,
+    "loop": false,
+    "lufs": -14.98,
+    "peak_db": -6.04
+  },
+  {
     "file": "jingle_donation.ogg",
     "kind": "jingle",
     "seconds": 2.2,
     "loop": false,
     "lufs": -14.98,
     "peak_db": -5.36
+  },
+  {
+    "file": "jingle_heart.ogg",
+    "kind": "jingle",
+    "seconds": 2.3,
+    "loop": false,
+    "lufs": -14.98,
+    "peak_db": -2.99
+  },
+  {
+    "file": "jingle_quota.ogg",
+    "kind": "jingle",
+    "seconds": 2.6,
+    "loop": false,
+    "lufs": -14.99,
+    "peak_db": -3.62
   },
   {
     "file": "jingle_restoration.ogg",
@@ -112,6 +192,30 @@
     "peak_db": -5.27
   },
   {
+    "file": "jingle_season_lose.ogg",
+    "kind": "jingle",
+    "seconds": 4.4,
+    "loop": false,
+    "lufs": -14.98,
+    "peak_db": -2.29
+  },
+  {
+    "file": "jingle_season_win.ogg",
+    "kind": "jingle",
+    "seconds": 4.8,
+    "loop": false,
+    "lufs": -15.01,
+    "peak_db": -1.37
+  },
+  {
+    "file": "jingle_story.ogg",
+    "kind": "jingle",
+    "seconds": 3.8,
+    "loop": false,
+    "lufs": -14.99,
+    "peak_db": -1.55
+  },
+  {
     "file": "jingle_treasure.ogg",
     "kind": "jingle",
     "seconds": 3.2,
@@ -128,6 +232,14 @@
     "peak_db": -1.75
   },
   {
+    "file": "amb_festival.wav",
+    "kind": "ambience",
+    "seconds": 30.0,
+    "loop": true,
+    "lufs": -23.98,
+    "peak_db": -10.88
+  },
+  {
     "file": "amb_harbor_day.wav",
     "kind": "ambience",
     "seconds": 32.0,
@@ -142,6 +254,14 @@
     "loop": true,
     "lufs": -23.99,
     "peak_db": -5.61
+  },
+  {
+    "file": "amb_ice.wav",
+    "kind": "ambience",
+    "seconds": 30.0,
+    "loop": true,
+    "lufs": -23.99,
+    "peak_db": -7.08
   },
   {
     "file": "amb_rain_roof.wav",
@@ -224,6 +344,22 @@
     "peak_db": -1.67
   },
   {
+    "file": "chart_unroll.wav",
+    "kind": "sfx",
+    "seconds": 1.743,
+    "loop": false,
+    "lufs": -21.0,
+    "peak_db": -2.78
+  },
+  {
+    "file": "chowder_slurp.wav",
+    "kind": "sfx",
+    "seconds": 1.357,
+    "loop": false,
+    "lufs": -22.0,
+    "peak_db": -4.98
+  },
+  {
     "file": "clay_squish_1.wav",
     "kind": "sfx",
     "seconds": 0.388,
@@ -286,6 +422,14 @@
     "loop": false,
     "lufs": -25.62,
     "peak_db": -2.65
+  },
+  {
+    "file": "crowd_cheer.wav",
+    "kind": "sfx",
+    "seconds": 3.776,
+    "loop": false,
+    "lufs": -17.0,
+    "peak_db": -2.49
   },
   {
     "file": "dialogue_next.wav",
@@ -368,6 +512,22 @@
     "peak_db": -1.6
   },
   {
+    "file": "flare_burn.wav",
+    "kind": "sfx",
+    "seconds": 3.0,
+    "loop": true,
+    "lufs": -22.42,
+    "peak_db": -3.0
+  },
+  {
+    "file": "flare_launch.wav",
+    "kind": "sfx",
+    "seconds": 2.788,
+    "loop": false,
+    "lufs": -16.16,
+    "peak_db": -2.11
+  },
+  {
     "file": "foghorn.wav",
     "kind": "sfx",
     "seconds": 7.132,
@@ -406,6 +566,14 @@
     "loop": false,
     "lufs": -24.0,
     "peak_db": -16.24
+  },
+  {
+    "file": "heart_pop.wav",
+    "kind": "sfx",
+    "seconds": 1.603,
+    "loop": false,
+    "lufs": -20.0,
+    "peak_db": -6.75
   },
   {
     "file": "hull_creak_1.wav",
@@ -464,6 +632,14 @@
     "peak_db": -5.9
   },
   {
+    "file": "lantern_whoosh.wav",
+    "kind": "sfx",
+    "seconds": 2.312,
+    "loop": false,
+    "lufs": -22.0,
+    "peak_db": -6.92
+  },
+  {
     "file": "nibble.wav",
     "kind": "sfx",
     "seconds": 0.123,
@@ -496,6 +672,38 @@
     "peak_db": -1.6
   },
   {
+    "file": "queen_rumble.wav",
+    "kind": "sfx",
+    "seconds": 6.876,
+    "loop": false,
+    "lufs": -17.0,
+    "peak_db": -1.56
+  },
+  {
+    "file": "radio_off.wav",
+    "kind": "sfx",
+    "seconds": 0.412,
+    "loop": false,
+    "lufs": -23.07,
+    "peak_db": -1.99
+  },
+  {
+    "file": "radio_on.wav",
+    "kind": "sfx",
+    "seconds": 0.747,
+    "loop": false,
+    "lufs": -23.08,
+    "peak_db": -1.6
+  },
+  {
+    "file": "radio_static.wav",
+    "kind": "sfx",
+    "seconds": 3.0,
+    "loop": true,
+    "lufs": -22.73,
+    "peak_db": -3.0
+  },
+  {
     "file": "reel_loop.wav",
     "kind": "sfx",
     "seconds": 2.0,
@@ -518,6 +726,22 @@
     "loop": false,
     "lufs": -24.0,
     "peak_db": -6.35
+  },
+  {
+    "file": "shell_pickup.wav",
+    "kind": "sfx",
+    "seconds": 0.568,
+    "loop": false,
+    "lufs": -22.0,
+    "peak_db": -1.8
+  },
+  {
+    "file": "shiver.wav",
+    "kind": "sfx",
+    "seconds": 1.331,
+    "loop": false,
+    "lufs": -23.0,
+    "peak_db": -4.44
   },
   {
     "file": "shop_bell.wav",
@@ -640,6 +864,14 @@
     "peak_db": -5.53
   },
   {
+    "file": "tentacle_splash.wav",
+    "kind": "sfx",
+    "seconds": 3.398,
+    "loop": false,
+    "lufs": -15.36,
+    "peak_db": -1.95
+  },
+  {
     "file": "thunder_1.wav",
     "kind": "sfx",
     "seconds": 7.274,
@@ -654,6 +886,14 @@
     "loop": false,
     "lufs": -14.39,
     "peak_db": -1.57
+  },
+  {
+    "file": "tow_creak.wav",
+    "kind": "sfx",
+    "seconds": 4.0,
+    "loop": true,
+    "lufs": -19.18,
+    "peak_db": -3.0
   },
   {
     "file": "ui_click.wav",

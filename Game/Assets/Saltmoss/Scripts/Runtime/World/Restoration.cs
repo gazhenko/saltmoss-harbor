@@ -45,7 +45,7 @@ namespace Saltmoss
         public static string Progress()
         {
             var D = GameState.D;
-            if (D.restoration >= 3) return "Saltmoss Harbor is shining again! Keep fishing, keep collecting.";
+            if (D.restoration >= 3) return "Saltmoss Harbor is shining again!";
             int n = D.restoration + 1;
             return $"<b>{Names[n]}</b>\nSold {Mathf.Min(D.totalSales, SalesNeeded[n]):N0}/{SalesNeeded[n]:N0} SD · Donated {Mathf.Min(D.donated.Count, DonationsNeeded[n])}/{DonationsNeeded[n]}";
         }
@@ -61,6 +61,10 @@ namespace Saltmoss
             AudioDirector.I?.Jingle("jingle_restoration");
             I?.Apply();
             HUD.I?.Banner(Names[D.restoration].ToUpperInvariant(), "Saltmoss Harbor is coming back to life");
+            // the lanterns open crab season (next morning); fresh paint brings Lantern Night; the light ends chapter one
+            if (D.restoration == 1) Season.ScheduleFirst();
+            if (D.restoration == 2) Festival.ScheduleFirst();
+            if (D.restoration == 3) EpilogueCard.Queue();
             GameState.Save();
         }
 

@@ -1,0 +1,10 @@
+# The epilogue card — shown after the lighthouse ceremony (restoration 3). Narrator only, a quiet summing-up
+# that points onward. Written to read true whether or not the season and the fog chapters are done yet.
+
+=== epilogue_tier3
+@narrator neutral: The lighthouse turns. Its beam goes out over the harbour, over the boats come home and the smokehouse chimney and the flags, and on out across the Grey Sea.
+@narrator neutral: Somewhere in the Deep, pots are soaking. Somewhere on the pier, a chalkboard waits for a new season, and a tern is pretending he isn't waiting with it.
+@narrator neutral: North, the fog stands patient as ever, a stripe of blue low in it for anyone who knows how to look. A kettle is on. A keeper is watching. Something old dreams of gold.
+@narrator neutral: On the pier, the shop is lit and the neighbours are arguing about chowder. Nobody is in a hurry. That is rather the point.
+@narrator neutral: Gran's quilt is on the bed. Her boat is at the berth. The beam comes round again, and finds a small puffin in a yellow sou'wester, looking out to sea.
+@narrator neutral: {b}Welcome home, skipper.{/b}

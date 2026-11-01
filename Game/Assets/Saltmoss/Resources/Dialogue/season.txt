@@ -1,0 +1,434 @@
+# King Crab Season — Captain Tern and the Brinecliff Belle, the chalk board, crews, the Big Blow and Walter's fish fry.
+# Entry nodes the code calls: season_announce, season_announce_again, tern_hub, tern_first, season_board,
+# crew_ask_shelby, crew_ask_nell, blow_rescued, blow_missed, season_finale, walter_tip_lights, bark_* families.
+# tern_chat, tern_gift and tern_story1..3 live in the Neighbours files (other writer).
+
+# ------------------------------------------------------------------ the announcement
+=== season_announce
+!if flag:season1_done -> season_announce_again
+!mumble walter HAR!
+@walter happy: There you are, skipper! Cap polished, chalk sharpened, moustache at full mast.{p} It's a big morning.
+!gesture walter Point
+@narrator neutral: On the tall board by the harbour office, in letters a foot high: {b}CRAB SEASON OPENS{/b}.
+@pip surprised: Crab season? I thought that was… a thing from Gran's stories.
+@walter smug: It was. Seven years that board's stood blank.{p} [happy]Then a letter came. From Brinecliff. Signed "Captain Tern (retired)".
+!sfx boat_horn
+@narrator neutral: A horn blares across the water. A tall white tern in a battered reefer jacket stamps up the pier as if he's owned it for years.
+@tern neutral: Harbourmaster.
+@walter neutral: Captain.
+@tern smug: Still got the moustache, I see. Still got the pier. [neutral]Which one of you is Gran's grandkid?
+@pip determined: Me! I'm {name}. I skipper the Sally Mae now.
+@tern thinking: Hm. {pp}Shorter than I expected.
+@walter laugh: HAR! This is Captain Tern of the Brinecliff Belle. Fastest crab boat on the coast, and he'll tell you so himself.
+@tern smug: I don't need to tell anyone. The tally tells 'em.{p} [neutral]Your gran and I had a wager going every season for forty-odd years.
+@tern neutral: She's not here to lose it. [smug]So you'll have to.
+@pip angry: Gran never lost anything!
+@tern surprised: {pp}[smug]Hah. [neutral]She'd have said that too. All right, little one. Let's see if Gran's grandkid has the salt.
+@walter neutral: Here's how it goes, skipper. Seven days. Every morning I chalk a quota — so many crab to land before dark.
+@walter neutral: Hit it and you're in the running. Every crab you land goes on the board next to the Captain's.{p} Most crab by the seventh evening takes the {b}King Crab Cup{/b}.
+@tern neutral: And the loser cooks the fish fry.
+@walter smug: The loser {w}helps{/w} with the fish fry. I'm not having a tern near my batter.
+@walter happy: Two more things. The Sally Mae's got a ship's radio now — Nell wired it up. You'll hear me, the forecast, and him, I'm afraid.
+@tern neutral: Channel sixteen. Keep it short. Over.
+@walter neutral: And you can take a crew member aboard. Ask Shelby or Nell in the morning. A second pair of eyes spots glimmers, sorts the catch, keeps you company.
+@walter happy: Oh — and I've got {b}String Gear{/b} in the yard now. Three pots on one line. Less pottering about, more soaking.
+@tern smug: Three pots a line. Sweet. [neutral]The Belle runs six.
+@walter angry: Captain.
+@tern neutral: Harbourmaster.
+@pip laugh: Are you two always like this?
+@walter happy: Since before you were hatched, skipper.{p} [neutral]Right. Board's chalked, Belle's fuelled. Go and show him what the Sally Mae can do.
+@tern determined: Don't lose it on the first day, grandkid. Your gran never did.
+!gesture tern Nod
+!flag met_tern
+!event season_open
+
+=== season_announce_again
+!mumble walter HAR!
+@walter happy: Chalk's out, skipper! {b}CRAB SEASON OPENS{/b} — again!{p} Quotas are up this time. The Captain insisted.
+!if seasonwon>=1 -> season_announce_again_won
+@tern smug: Last season's wiped off the slate. [neutral]This one's mine. Or yours. We'll see.
+-> season_announce_again_rest
+
+=== season_announce_again_won
+@tern neutral: Gran's grandkid got lucky once. [smug]Let's see about twice.
+-> season_announce_again_rest
+
+=== season_announce_again_rest
+@walter neutral: Seven days, same rules, bigger numbers. Radio's on, the board's wiped clean, and the Belle's already fuelled.
+@pip determined: Then so is the Sally Mae!
+@walter laugh: That's the spirit! Mind the quotas, mind the weather — and don't let him rattle you.
+@tern neutral: I never rattle. I {w}encourage{/w}. Briskly.
+!event season_open
+
+# ------------------------------------------------------------------ Captain Tern on the pier
+=== tern_hub
+!if !flag:met_tern -> tern_early
+!if !flag:tern_intro_done -> tern_first
+!if hearts:tern>=2 and flag:blow_done and !flag:tern_story1 -> tern_story1
+!if hearts:tern>=5 and flag:tern_story1 and !flag:tern_story2 and flag:season1_done -> tern_story2
+!if hearts:tern>=8 and flag:tern_story2 and !flag:tern_story3 and seasonwon>=1 -> tern_story3
+!if hearts:tern>=8 and flag:tern_story2 and !flag:tern_story3 and season>=2 -> tern_story3
+!mumble tern hm
+!if sday==0 -> tern_greet_off
+!if quota -> tern_greet_quota
+@tern neutral: Grandkid. {p}Make it quick, the tide won't.
+-> tern_menu
+
+=== tern_greet_off
+@tern neutral: Grandkid. No season on. {p}[smug]I'm here for the view. And the chowder. Mostly the view.
+-> tern_menu
+
+=== tern_greet_quota
+@tern neutral: Quota's in, I hear. {p}[smug]Quotas are the easy part. Beating me is the other part.
+-> tern_menu
+
+=== tern_menu
+? How's your tally? -> tern_tally
+? How are things? -> tern_chat
+? I brought you something -> tern_gift
+? See you on the water, Captain -> tern_bye
+
+=== tern_again
+? Something else -> tern_menu
+? That's all, Captain -> tern_bye
+
+=== tern_early
+@tern neutral: Talk to your harbourmaster, grandkid. He's got chalk to do before I've got words for you.
+
+=== tern_first
+!flag tern_intro_done
+!mumble tern hm
+@tern neutral: Grandkid. {p}You're standing on my end of the pier.
+@pip neutral: It's Walter's pier.
+@tern smug: Walter's pier, my end. {pp}[neutral]The letters said "retired". I was. Forty seasons on the Belle, then a chair and a view.
+@tern thinking: Then the harbourmaster writes: "the kid's back, the lanterns are lit, the shop's open." [neutral]Chair got uncomfortable.
+@pip happy: So you came to see if I've "got the salt".
+@tern neutral: I came for the crab. {p}[smug]Seeing if you've got the salt is free.
+@tern neutral: Rules are simple. Quota every day, most crab by the seventh. You'll hear me on the radio. I'll hear you. [angry]Don't call me for chit-chat.
+@pip laugh: Wouldn't dream of it, Captain.
+@tern determined: Good. {p}Then get off my end of the pier and go fishing.
+!gesture tern Point
+
+=== tern_tally
+!event season_tally
+!if sday==0 -> tern_tally_off
+@tern neutral: Day {sday}. Quota's {quota}. I've landed {tern_today} today, {tern_total} all told.{p} You're on {pip_today} and {pip_total}.
+!if var:leader==pip -> tern_tally_behind
+!if var:leader==tern -> tern_tally_ahead
+@tern smug: Read the board if you don't believe me. Chalk doesn't flatter.
+-> tern_again
+
+=== tern_tally_ahead
+@tern smug: Which puts me in front. [neutral]Don't look like that. There's days yet.
+-> tern_again
+
+=== tern_tally_behind
+@tern angry: Which puts you in front. {pp}[neutral]For now. [smug]Enjoy it, it's a fine view.
+-> tern_again
+
+=== tern_tally_off
+@tern neutral: No season, no tally. Board's blank.{p} [smug]I'm resting. Pre-emptively.
+-> tern_again
+
+=== tern_bye
+!if sday==0 -> tern_bye_off
+@tern neutral: Mind your lines, grandkid.
+!gesture tern Nod
+
+=== tern_bye_off
+@tern neutral: Go on, then. {p}[smug]I'll be here. Pre-emptively.
+!gesture tern Nod
+
+# ------------------------------------------------------------------ the chalk board
+=== season_board
+!event season_tally
+!if sday==0 -> season_board_off
+@narrator neutral: {b}CRAB SEASON {season}{/b} — Day {sday} of 7.{p} Today's quota: {b}{quota}{/b} crab.
+@narrator neutral: Today — {name}: {pip_today}. Captain Tern: {tern_today}.{p} Season — {name}: {b}{pip_total}{/b}. Captain Tern: {b}{tern_total}{/b}.
+@narrator neutral: Underneath, in Walter's careful chalk: {w}"Most crab by day 7 takes the Cup. Pots soak. Patience pays."{/w}
+!if quota -> season_board_quota
+@narrator neutral: Today's quota is still open. Beside it, someone has drawn a small, determined puffin with a crab under each wing.
+
+=== season_board_quota
+@narrator neutral: A chalk tick beside today's quota. {b}MET.{/b} Somebody has underlined it twice and drawn a very small crab doing a dance.
+
+=== season_board_off
+@narrator neutral: {b}CRAB SEASON{/b} — the slate is wiped clean. A ghost of old tallies, and a chalk crab wearing a crown.
+!if seasonwon>=1 -> season_board_off_cups
+@narrator neutral: In Walter's hand: {w}"Next season opens soon. Rest the pots. Rest the skipper."{/w}
+
+=== season_board_off_cups
+@narrator neutral: Along the top, a little row of chalk cups. One for every season the Sally Mae has won. Someone has polished them with a sleeve.
+
+# ------------------------------------------------------------------ taking a crew
+=== crew_ask_shelby
+!if crew:shelby -> crew_shelby_already
+!if night -> crew_shelby_night
+!if hour>=17 -> crew_shelby_late
+@pip happy: Shelby, want to crew on the Sally Mae today?
+@shelby surprised: {b}ME?{/b} On a REAL boat? On the ACTUAL SEA?
+!gesture shelby Hop
+@shelby laugh: YES! Yes yes yes! I'll spot the shiny things! I've got the BEST eyes! Everybody says so!
+@pip laugh: Then grab a life jacket, first mate.
+@shelby determined: First mate Shelby, reporting for duty! {s}I'm not gonna be sick. Probably.{/s}
+!event crew shelby
+
+=== crew_shelby_already
+@shelby happy: I'm ALREADY your crew, silly! I've been ready since BREAKFAST. Let's GO!
+!gesture shelby Hop
+
+=== crew_shelby_late
+@shelby sad: Awww, it's nearly tea time. Walter says no kids on boats after five.{p} [happy]Ask me tomorrow! First thing! Before the gulls!
+
+=== crew_shelby_night
+@shelby sleepy: It's dark out there. The sea's got no lights on.{p} [happy]Tomorrow though! Promise? PROMISE?
+
+=== crew_ask_nell
+!if crew:nell -> crew_nell_already
+!if night -> crew_nell_night
+!if hour>=17 -> crew_nell_late
+@pip happy: Nell, fancy a day on the Sally Mae? I could use a hand sorting the catch.
+@nell surprised: Me? At sea? {p}[worried]Who'd mind the counter? The trays? The {s}chowder{/s}?
+@pip neutral: Walter says Marge offered. She's got the afternoon off from the post.
+@nell thinking: Marge. Behind {w}my{/w} counter. {pp}[laugh]Oh, she'll alphabetise the herring. Fine! Fine, let her.
+!gesture nell Hop
+@nell happy: Pass me my oilskins! I'll sort as you haul. I know a crab that's worth the money from one that's just showing off.
+@nell smug: And I'm bringing a flask. Nobody fishes well hungry.
+!event crew nell
+
+=== crew_nell_already
+@nell laugh: I'm already crewed, {name}! Oilskins on, flask filled. Marge has the counter. Let's get wet.
+
+=== crew_nell_late
+@nell worried: Ooh, it's gone five. Marge has gone home and the evening rush is… [thinking]well, the evening gull.{p} [happy]Ask me in the morning!
+
+=== crew_nell_night
+@nell sleepy: At this hour? The only thing I'm sorting tonight is my pillow.{p} [happy]First thing tomorrow, though. I'll bring chowder.
+
+# ------------------------------------------------------------------ the Big Blow
+=== blow_rescued
+@narrator neutral: The pier, past midnight. Rain in sheets, lanterns swinging. The Brinecliff Belle creaks at the berth behind the Sally Mae, dark and dripping.
+@walter worried: {b}{name}!{/b} Get up here, skipper! Let me look at you!
+!gesture walter Wave
+@pip determined: I'm fine, Walter. The Sally Mae's fine. [worried]Is he—
+@tern neutral: I'm standing, aren't I.
+@narrator neutral: Captain Tern is soaked to the skin, cap gone, neckerchief plastered flat. He is standing very straight indeed.
+@nell happy: Blankets! Chowder! Nobody says a word until they're holding both!
+!gesture nell Hop
+@tern surprised: I don't need—
+@nell angry: {b}Both.{/b}
+@tern neutral: {pp}…Both. Fine.
+@walter laugh: HAR! Forty years I've waited to see somebody talk over him.
+@walter neutral: The Deep took the Belle's engine clean out, skipper. Ice on her rails, swell like a wall. [sad]I had the tug half-started.
+@walter happy: And then there you were on the radio. "Line's on, towing home." {s}Calm as a pond.{/s}
+@pip happy: I wasn't calm. I was mostly shouting at the waves.
+@tern thinking: {pp}You held her bow into it. Every wave. Didn't take one on the side the whole way in.
+@tern neutral: Your gran did that. Exactly that. Forty-odd years ago, in a sea I'd not care to see twice.
+@pip surprised: You knew Gran? Properly?
+@tern smug: Everyone knew your gran. [neutral]Drink your chowder.
+@nell laugh: He's dodging. That's a Tern dodge. I've seen three tonight.
+@tern determined: Grandkid. {p}What you did out there—
+@tern neutral: {pp}That was seamanship. [sad]That was… {p}thank you.
+@walter surprised: Did he just—
+@tern angry: {b}Chowder, harbourmaster.{/b}
+@pip laugh: You're welcome, Captain.
+@narrator neutral: Rain on the roof of the harbour office. Three bowls, two blankets, one very wet tern. The storm carries on outside without them.
+!flag blow_done
+!hearts tern 15
+!jingle jingle_story
+
+=== blow_missed
+@narrator neutral: The morning after the storm. Kelp all over the pier. The Brinecliff Belle sits at the berth with a tow rope still looped over her bow.
+@walter neutral: Morning, skipper. Rough one.{p} I took the tug out about two. Found the Belle wallowing in the Deep, engine dead, rails iced solid.
+@pip sad: I should have been out there. I heard the call and I—
+@walter neutral: You were in harbour, where a boat belongs in a sea like that. [happy]No shame in it. He'd say the same, if he said things.
+@tern neutral: I say things.
+@narrator neutral: Captain Tern, dry now, cap back on, and a blanket he will not admit to still round his shoulders.
+@tern neutral: Grandkid. The harbourmaster tells me you had your lines ready and your lights on.
+@pip worried: I did. I just didn't—
+@tern smug: You'd have made a fine tug. [neutral]Pity. I'd have liked to see it.
+@tern thinking: Your gran went out in a sea like that once. For a boat that wasn't hers. {pp}Then again, she'd have told you not to.
+@walter happy: The Belle's getting a new fuel pump. Season carries on tomorrow, same as ever.
+@tern determined: And I'm not out of it.
+@walter smug: Nobody said you were, Captain.
+@tern neutral: Good. {p}[smug]I like to be clear.
+!flag blow_done
+!unflag blow_missed_pending
+
+# ------------------------------------------------------------------ the fish fry
+=== season_finale
+!event season_close
+@narrator neutral: Evening on the pier. Walter's fry pan is the size of a cartwheel. Lanterns, bunting, the whole town, and a smell that could pull a gull off a cliff.
+@walter happy: Right! Pans down, beaks up! Seven days, two boats, one Cup.{p} The board says—
+!if var:winner==pip -> season_finale_pip
+!if var:winner==tern -> season_finale_tern
+-> season_finale_tie
+
+=== season_finale_pip
+@walter laugh: {b}The Sally Mae!{/b} {pip_total} crab to the Belle's {tern_total}! {s}HAR!{/s} The King Crab Cup stays in Saltmoss!
+!jingle jingle_season_win
+!gesture walter Cheer
+!gesture nell Cheer
+!gesture shelby Hop
+@shelby laugh: {s}WE WON! WE WON!{/s} I mean YOU won! I mean— WE!
+@nell happy: There's a crab in that pan with your name on it, {name}. [smug]And one with the Captain's. Smaller.
+@tern neutral: {pp}Hm.
+@narrator neutral: Captain Tern looks at the board for a long moment. Then he holds out a wing.
+@tern neutral: Well sailed, grandkid. [smug]Don't get used to it.
+@pip happy: I'll try not to. [laugh]I'll fail, but I'll try.
+!if flag:season1_done -> season_finale_pip_cups
+-> season_finale_after
+
+=== season_finale_pip_cups
+@walter smug: Cup count for the Sally Mae: {cup}. I'm having a bigger shelf built.
+-> season_finale_after
+
+=== season_finale_tern
+@walter neutral: {b}The Brinecliff Belle.{/b} {tern_total} crab to the Sally Mae's {pip_total}.{p} [happy]Honestly fished, honestly lost. The Cup goes to Brinecliff.
+!jingle jingle_season_lose
+@tern smug: Naturally.
+!gesture tern Bow
+@tern thinking: Though I'll say this. {pip_total} crab in that boat, with those pots? [neutral]Your gran's first season was less.
+@pip surprised: Really?
+@tern smug: Don't let it go to your head. She was fishing a worse boat.
+@nell happy: Batter's ready! Losers help fry. [laugh]Captain's rules.
+@walter laugh: HAR! Pass the skipper an apron!
+@pip determined: Next season, Captain. Count on it.
+@tern neutral: I am.
+-> season_finale_after
+
+=== season_finale_tie
+@walter surprised: {pip_total} to {tern_total}. {pp}[thinking]That's… [laugh]that's a {b}dead heat!{/b} HAR! Forty years and that's never once happened!
+!jingle jingle_season_win
+@tern angry: Count it again.
+@walter smug: I've counted it four times, Captain. The chalk doesn't lie.
+@tern thinking: {pp}Hm. [neutral]Then we share the Cup. [smug]I'll keep it Mondays to Thursdays.
+@pip laugh: Fridays to Sundays it lives on my shelf, then!
+@nell happy: And {w}everyone{/w} helps fry. That's my ruling.
+-> season_finale_after
+
+=== season_finale_after
+!if !flag:season1_done -> season_finale_reveal
+!flag season_finale_seen
+!random season_finale_later_a season_finale_later_b season_finale_later_c
+
+=== season_finale_reveal
+@narrator neutral: Later. Plates empty, lanterns low. Captain Tern finds Pip at the end of the pier, where the Sally Mae nods at her lines.
+@tern neutral: Grandkid. [thinking]Something you should know.
+@tern neutral: The Belle's first season, forty-odd years back — I wasn't her skipper. I was a deckhand. Green as kelp.
+@tern neutral: Her skipper was a puffin in a yellow sou'wester who could read a swell like a letter. {p}Your gran.
+@pip surprised: Gran skippered the {b}Belle{/b}?
+@tern smug: Skippered her, named her, taught me every knot I know. [sad]Then went home to Saltmoss and found herself a better boat. I've been chasing it since.
+@tern neutral: {pp}She'd want you to have this.
+!event give_marker
+!jingle jingle_discovery
+@narrator neutral: A little wooden pot-marker, red and white, the paint worn soft. {b}S.M.{/b} carved in one corner. It smells of tar and a long time ago.
+@pip sad: Gran's string marker. [happy]She used to let me hold it while she tied on the pots.
+@tern neutral: Clip it on your line. It finds crab where there aren't any. [smug]That's not seamanship. That's just her.
+@tern thinking: One more thing. She kept a chart. Places past the fog bank, north. Never showed it to me.{p} [neutral]Ask the shack. She never threw anything away.
+@pip determined: Past the fog…
+@tern neutral: Mind it, grandkid. The fog's not the hard part. [sad]It's what she went looking for in it.
+!gesture tern Nod
+@narrator neutral: He walks back up the pier towards the lanterns. Halfway, without turning round, he lifts one wing.
+!flag season1_done
+!flag season_finale_seen
+!hearts tern 10
+
+=== season_finale_later_a
+@walter happy: Another season chalked and done. Same time in ten days, Captain?
+@tern neutral: I've nowhere else to be. [smug]Evidently.
+@nell laugh: That's the nicest thing he's ever said about Saltmoss.
+
+=== season_finale_later_b
+@shelby happy: Can I hold the Cup? Just for a SECOND? I'll be SO careful!
+@tern neutral: {pp}One second.
+@narrator neutral: Shelby holds the Cup for eleven seconds. Nobody counts out loud.
+
+=== season_finale_later_c
+@walter sad: Your gran would've liked this. Two boats, one pan, everybody fed.
+@tern neutral: She'd have won it. [smug]Then complained about the batter.
+@walter laugh: HAR! She would!
+
+# ------------------------------------------------------------------ Walter on deck lights
+=== walter_tip_lights
+@walter neutral: Deck Lights, skipper. Get 'em from the yard if you haven't. Out there after dark with no lights you'll barely see a shadow, let alone a fish.
+@walter smug: Switch 'em on and the night fish come to the glow like gulls to a chip. Ratfish, anglerfish — the strange ones.
+@walter thinking: Your gran fished nights with a lantern on a pole. Said the sea's a different shop after dark, and it stocks better things.
+@walter happy: Just don't nod off at the helm. The Sally Mae floats, but she doesn't steer herself. [laugh]Much.
+
+# ------------------------------------------------------------------ barks (one line each, ≤ 60 characters)
+=== bark_crew_shelby_glimmer
+@shelby surprised: SHINY! Over there! No — THERE!
+@shelby laugh: Glimmer! Glimmer! I saw it first!
+@shelby happy: Ooh, the water's sparkling! Dredge it!
+@shelby surprised: Something's twinkling off the bow!
+@shelby happy: Treasure, Captain! I can SMELL it!
+@shelby laugh: Starboard! Is that starboard? THAT way!
+@shelby surprised: Did you see that?! It WINKED at me!
+
+=== bark_crew_shelby_idle
+@shelby happy: I'm not sick! I'm not sick! I'm fine!
+@shelby thinking: Do crabs get seasick? Asking for me.
+@shelby laugh: The Sally Mae goes SO fast!
+@shelby happy: I named that wave. It's called Gary.
+@shelby thinking: Clawdius has never been on a boat. HA.
+@shelby happy: Can I steer? Just a bit? Just one bit?
+@shelby surprised: A gull looked at me funny.
+@shelby sleepy: The boat rocks nice. Like a hammock.
+@shelby happy: First mate Shelby, still on duty!
+@shelby laugh: Pots away! Pots away! Say it with me!
+
+=== bark_crew_shelby_wave
+@shelby surprised: BIG ONE! Point the nose at it!
+@shelby worried: Wave! Wave! Nose first, nose first!
+@shelby surprised: Incoming! Hold on to your hat!
+@shelby determined: Straight at it! Like Walter said!
+@shelby laugh: WHEEEE— I mean, careful!
+
+=== bark_crew_nell_sort
+@nell happy: Ooh, a fat one. That's a chowder crab.
+@nell neutral: Sorted! Crabs left, fish right, boots over.
+@nell smug: This cod is gorgeous. I'm naming it.
+@nell happy: Into the hold with you, lovely.
+@nell thinking: That one's all shell. Still, a sale's a sale.
+@nell happy: Tidy hold, happy hold. Gran used to say that.
+@nell laugh: It pinched me! Cheeky thing!
+@nell neutral: Counting… counting… that's a good haul.
+
+=== bark_crew_nell_idle
+@nell happy: Smell that air! Nothing like it. Well, chowder.
+@nell thinking: I wonder if Marge is alphabetising the herring.
+@nell happy: Flask's warm if you want it, skipper.
+@nell laugh: Marge is going to hate the gulls.
+@nell neutral: The shop can manage. The shop can manage.
+@nell sleepy: Sea air makes me want a nap and a bowl.
+@nell happy: Your gran used to sing out here, you know.
+@nell smug: I could get used to this. Don't tell Walter.
+
+=== bark_crew_nell_wave
+@nell worried: Big swell! Bow on, skipper, bow on!
+@nell surprised: Ooh — take it on the nose! Quick!
+@nell worried: Mind the pots! Here it comes!
+@nell determined: Straight at it! I've got the flask!
+@nell surprised: Hold tight — that's a tall one!
+
+=== bark_tern_dock
+@tern neutral: Grandkid.
+@tern smug: Board's that way. Don't strain yourself.
+@tern neutral: Belle's fuelled. Is yours?
+@tern smug: Lovely morning for losing, isn't it.
+@tern neutral: Mind the quota. Chalk doesn't flatter.
+@tern thinking: Swell's building past the point. Watch it.
+@tern neutral: Harbourmaster says hello. He didn't. I'm being polite.
+@tern smug: Pots soak. Skippers don't.
+@tern neutral: Over.
+
+=== bark_tern_sea
+@tern smug: Belle coming through. Mind your lines.
+@tern neutral: Grandkid. Crab's that way. Over.
+@tern smug: Is that a boat or a bath tub? Over.
+@tern neutral: Swell's up. Bow first. Over.
+@tern smug: Six pots a line. Count 'em and weep.
+@tern neutral: Saw a golden one down there. Won't say where.
+@tern neutral: Weather's turning. Don't be a hero. Over.
+@tern smug: Still here. Still fishing. Over.

@@ -18,16 +18,22 @@ namespace Saltmoss
         // world rects of the two charts (Tools/art/map_render.py RECTS)
         static readonly Rect TownRect = Rect.MinMaxRect(-160f, -64f, 160f, 96f);
         static readonly Rect SeaRect = Rect.MinMaxRect(-960f, -105f, 960f, 855f);
+        static readonly Rect FarRect = Rect.MinMaxRect(-1100f, 600f, 1100f, 1700f);    // Gran's chart (map_far)
         const float MiniSize = 280f, MiniMetres = 420f;
 
-        class Mark { public RectTransform rt; public Vector3 world; public bool town, sea; }
+        class Mark { public RectTransform rt; public Vector3 world; public bool town, sea, far; public int lane; }
 
         Canvas canvas, miniCanvas;
         RectTransform chart, miniChart;
         Image chartImg;
         TextMeshProUGUI title, hint;
-        Button townTab, seaTab;
-        bool sea;
+        Button townTab, seaTab, farTab;
+        int mode;                 // 0 town, 1 sea, 2 beyond the fog
+        bool sea => mode == 1;
+        RectTransform belle;
+        readonly List<RectTransform> lanes = new List<RectTransform>();
+        Image miniImg;
+        bool miniFar;
         RectTransform pip, boat, boatArrow, miniBoat;
         readonly List<Mark> places = new List<Mark>();
         readonly List<RectTransform> pots = new List<RectTransform>(), miniPots = new List<RectTransform>();
@@ -54,8 +60,9 @@ namespace Saltmoss
             title.margin = new Vector4(50, 24, 0, 0);
             hint = ClayUI.Text("Hint", frame.transform, "", 24f, ClayUI.Muted, TextAlignmentOptions.Bottom);
             hint.margin = new Vector4(0, 0, 0, 18);
-            townTab = ClayUI.Button("TownTab", frame.transform, "Town", new Vector2(1f, 1f), new Vector2(-380f, -58f), new Vector2(200f, 64f), () => Show(false), 26f);
-            seaTab = ClayUI.Button("SeaTab", frame.transform, "Sea", new Vector2(1f, 1f), new Vector2(-160f, -58f), new Vector2(200f, 64f), () => Show(true), 26f);
+            townTab = ClayUI.Button("TownTab", frame.transform, "Town", new Vector2(1f, 1f), new Vector2(-600f, -58f), new Vector2(200f, 64f), () => Show(0), 26f);
+            seaTab = ClayUI.Button("SeaTab", frame.transform, "Sea", new Vector2(1f, 1f), new Vector2(-380f, -58f), new Vector2(200f, 64f), () => Show(1), 26f);
+            farTab = ClayUI.Button("FarTab", frame.transform, "Gran's Chart", new Vector2(1f, 1f), new Vector2(-160f, -58f), new Vector2(200f, 64f), () => Show(2), 24f);
             var holder = ClayUI.Rect("Holder", frame.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -16f), new Vector2(1680f, 850f));
             var img = new GameObject("Chart", typeof(RectTransform)).AddComponent<Image>();
             img.transform.SetParent(holder, false);
@@ -63,7 +70,19 @@ namespace Saltmoss
             chartImg = img;
             chart = img.rectTransform;
 
+            // the lanes through the fog, drawn as they open
+            foreach (var pl in Expedition.Places)
+            {
+                var ln = ClayUI.Panel("Lane", chart, null, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 8f), new Color(0.94f, 0.82f, 0.45f, 0.85f));
+                ln.raycastTarget = false;
+                lanes.Add(ln.rectTransform);
+            }
             pip = Arrow(chart, "Pip", new Color(0.86f, 0.3f, 0.22f), 46f);
+            // Tern's boat (King Crab Season)
+            belle = ClayUI.Rect("Belle", chart, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
+            var bd = ClayUI.Panel("Pin", belle, "dot", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22f, 22f), new Color(0.15f, 0.25f, 0.37f));
+            ClayUI.Panel("Fill", bd.transform, "dot", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(13f, 13f), new Color(0.85f, 0.66f, 0.23f));
+            Label(belle, "the Brinecliff Belle", 20f, new Vector2(0f, -26f));
             // the boat: a turning arrow with a label that stays level
             boat = ClayUI.Rect("SallyMae", chart, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
             boatArrow = Arrow(boat, "Arrow", new Color(0.2f, 0.36f, 0.5f), 38f);
@@ -84,7 +103,7 @@ namespace Saltmoss
             }
             if (b != null)
             {
-                PlaceAt("Berth", b.berthPos, true, false, offset: new Vector2(44f, 0f));
+                PlaceAt("Berth", b.HomeBerth, true, false, offset: new Vector2(44f, 0f));
                 var mouth = new Vector3(b.harbourMouth.x, 0f, b.harbourMouth.y);
                 PlaceAt("Harbour mouth", mouth + new Vector3(0f, 0f, 9f), true, false);
                 PlaceAt("Saltmoss Harbor", mouth + new Vector3(0f, 0f, -70f), false, true, 30f, false);
@@ -94,6 +113,15 @@ namespace Saltmoss
                 PlaceAt("Fog bank", mouth + new Vector3(-560f, 0f, 610f), false, true, 24f, false);
             }
             if (Dredge.I != null) PlaceAt("Old wreck", Dredge.I.wreck, false, true);
+            // past the fog: shown on Gran's chart (and at the edge of the sea chart) once their lane is open
+            foreach (var pl in Expedition.Places)
+            {
+                string n = pl.name.StartsWith("the ") ? "The " + pl.name.Substring(4) : pl.name;
+                PlaceAt(n, pl.centre, false, false, 26f, true, new Vector2(0f, 34f));
+                var m = places[places.Count - 1];
+                m.far = true;
+                m.lane = pl.lane;
+            }
             pip.SetAsLastSibling();
             canvas.gameObject.SetActive(false);
         }
@@ -111,6 +139,7 @@ namespace Saltmoss
             img.transform.SetParent(face, false);
             img.raycastTarget = false;
             img.sprite = UIBank.I.Get("map_sea");
+            miniImg = img;
             miniChart = img.rectTransform;
             float k = MiniSize / MiniMetres;
             miniChart.sizeDelta = new Vector2(SeaRect.width * k, SeaRect.height * k);
@@ -174,13 +203,13 @@ namespace Saltmoss
             if (Showing) inst.Close(); else inst.Open();
         }
 
-        /// <summary>Verification captures (-map town|sea): open on that chart.</summary>
-        public static void OpenForCapture(bool seaChart)
+        /// <summary>Verification captures (-map town|sea|far): open on that chart.</summary>
+        public static void OpenForCapture(string which)
         {
             if (inst == null) return;
             if (inst.canvas == null) inst.Build();
             if (!Showing) inst.Open();
-            inst.Show(seaChart);
+            inst.Show(which == "far" ? 2 : which == "sea" ? 1 : 0);
         }
 
         void Open()
@@ -191,7 +220,8 @@ namespace Saltmoss
             PlayerController.LockCount++;
             AudioDirector.UI("page_turn");
             var b = BoatController.I;
-            Show(b != null && b.Aboard && !b.InHarbour);
+            bool aboard = b != null && b.Aboard && !b.InHarbour;
+            Show(aboard && FarOpen && b.transform.position.z > 820f ? 2 : aboard ? 1 : 0);
         }
 
         void Close()
@@ -203,21 +233,27 @@ namespace Saltmoss
             AudioDirector.UI("ui_close");
         }
 
-        void Show(bool seaChart)
+        static bool FarOpen => GameState.D.fog >= 1;
+        Rect ChartRect => mode == 2 ? FarRect : mode == 1 ? SeaRect : TownRect;
+
+        void Show(int chartMode)
         {
-            if (sea != seaChart && Showing) AudioDirector.UI("page_turn", 0.6f);
-            sea = seaChart;
-            title.text = sea ? "Sea Chart" : "Saltmoss Harbor";
-            chartImg.sprite = UIBank.I.Get(sea ? "map_sea" : "map_town");
-            var r = sea ? SeaRect : TownRect;
+            if (chartMode == 2 && !FarOpen) chartMode = 1;
+            if (mode != chartMode && Showing) AudioDirector.UI("page_turn", 0.6f);
+            mode = chartMode;
+            title.text = mode == 2 ? "Gran's Chart" : sea ? "Sea Chart" : "Saltmoss Harbor";
+            chartImg.sprite = UIBank.I.Get(mode == 2 ? "map_far" : sea ? "map_sea" : "map_town");
+            farTab.gameObject.SetActive(FarOpen);
+            var r = ChartRect;
             // fit the chart in the frame, keeping its shape
             var avail = new Vector2(1680f, 850f);
             float s = Mathf.Min(avail.x / r.width, avail.y / r.height);
             chart.sizeDelta = new Vector2(r.width * s, r.height * s);
-            townTab.GetComponent<Image>().sprite = UIBank.I.Get(sea ? "button" : "button_on");
-            seaTab.GetComponent<Image>().sprite = UIBank.I.Get(sea ? "button_on" : "button");
-            hint.text = $"{GameInput.Label(Bind.Map)}  close      {(GameInput.UsingGamepad ? "D-PAD" : "← →")}  town / sea";
-            foreach (var m in places) m.rt.gameObject.SetActive(sea ? m.sea : m.town);
+            townTab.GetComponent<Image>().sprite = UIBank.I.Get(mode == 0 ? "button_on" : "button");
+            seaTab.GetComponent<Image>().sprite = UIBank.I.Get(mode == 1 ? "button_on" : "button");
+            farTab.GetComponent<Image>().sprite = UIBank.I.Get(mode == 2 ? "button_on" : "button");
+            hint.text = $"{GameInput.Label(Bind.Map)}  close      {(GameInput.UsingGamepad ? "D-PAD" : "← →")}  town / sea{(FarOpen ? " / Gran's chart" : "")}";
+            foreach (var m in places) m.rt.gameObject.SetActive(Wanted(m));
             Refresh();
         }
 
@@ -236,9 +272,11 @@ namespace Saltmoss
             if (!float.IsNaN(yaw)) rt.localRotation = Quaternion.Euler(0f, 0f, -yaw);
         }
 
+        bool Wanted(Mark m) => m.far ? mode == 2 && GameState.D.fog >= m.lane : sea ? m.sea : mode == 0 && m.town;
+
         void Refresh()
         {
-            var r = sea ? SeaRect : TownRect;
+            var r = ChartRect;
             var b = BoatController.I;
             var p = PlayerController.I;
             bool aboard = b != null && b.Aboard;
@@ -249,8 +287,29 @@ namespace Saltmoss
                 boatArrow.localRotation = Quaternion.Euler(0f, 0f, -b.transform.eulerAngles.y);
                 if (aboard) boat.gameObject.SetActive(false);
             }
-            foreach (var m in places) if (sea ? m.sea : m.town) Put(m.rt, r, m.world);
+            foreach (var m in places) if (Wanted(m)) Put(m.rt, r, m.world);
+            // lanes: a gold line from the fog's edge to each opened place
+            for (int i = 0; i < lanes.Count; i++)
+            {
+                var pl = Expedition.Places[i];
+                bool on = mode >= 1 && GameState.D.fog >= pl.lane && b != null;
+                lanes[i].gameObject.SetActive(on);
+                if (!on) continue;
+                var mouth = new Vector3(b.harbourMouth.x, 0f, b.harbourMouth.y);
+                var dir = (pl.centre - mouth).normalized;
+                Vector2 P(Vector3 w) { var uv = Uv(r, w); return new Vector2((uv.x - 0.5f) * chart.sizeDelta.x, (uv.y - 0.5f) * chart.sizeDelta.y); }
+                Vector2 a = P(mouth + dir * (b.worldRadius - 60f)), z = P(pl.centre);
+                lanes[i].anchorMin = lanes[i].anchorMax = new Vector2(0.5f, 0.5f);
+                lanes[i].anchoredPosition = (a + z) * 0.5f;
+                lanes[i].sizeDelta = new Vector2((z - a).magnitude, 8f);
+                lanes[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(z.y - a.y, z.x - a.x) * Mathf.Rad2Deg);
+            }
+            var rv = Rival.I;
+            bool showBelle = mode >= 1 && rv != null && rv.Visible;
+            belle.gameObject.SetActive(showBelle);
+            if (showBelle) Put(belle, r, rv.Position);
             Pots(chart, pots, r, 22f, null);
+            belle.SetAsLastSibling();
             boat.SetAsLastSibling();
             pip.SetAsLastSibling();
         }
@@ -287,8 +346,17 @@ namespace Saltmoss
             if (miniGroup.alpha <= 0f) return;
             // north-up chart sliding under the boat, which stays in the middle and turns
             float k = MiniSize / MiniMetres;
-            var c = SeaRect.center;
             var bp = b.transform.position;
+            // past the sea chart's top edge, the little chart turns to Gran's
+            bool far = FarOpen && bp.z > 800f;
+            if (far != miniFar)
+            {
+                miniFar = far;
+                var fr = far ? FarRect : SeaRect;
+                miniImg.sprite = UIBank.I.Get(far ? "map_far" : "map_sea");
+                miniChart.sizeDelta = new Vector2(fr.width * k, fr.height * k);
+            }
+            var c = (miniFar ? FarRect : SeaRect).center;
             miniChart.anchoredPosition = new Vector2((c.x - bp.x) * k, (c.y - bp.z) * k);
             miniBoat.localRotation = Quaternion.Euler(0f, 0f, -b.transform.eulerAngles.y);
             Pots((RectTransform)miniBoat.parent, miniPots, SeaRect, 14f, w => new Vector2((w.x - bp.x) * k, (w.z - bp.z) * k));
@@ -302,8 +370,8 @@ namespace Saltmoss
             if (ShopCounter.I != null && ShopCounter.I.Open) return;
             if (GameInput.Map.WasPressedThisFrame() || (Showing && GameInput.Back.WasPressedThisFrame())) Toggle();
             if (!Showing) return;
-            if (GameInput.NavLeft.WasPressedThisFrame() && sea) Show(false);
-            else if (GameInput.NavRight.WasPressedThisFrame() && !sea) Show(true);
+            if (GameInput.NavLeft.WasPressedThisFrame() && mode > 0) Show(mode - 1);
+            else if (GameInput.NavRight.WasPressedThisFrame() && mode < (FarOpen ? 2 : 1)) Show(mode + 1);
             Refresh();
         }
     }

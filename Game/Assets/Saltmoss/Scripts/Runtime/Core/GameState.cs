@@ -21,6 +21,47 @@ namespace Saltmoss
         public int zone;
         public bool tangled;
         public int colour;
+        public int size = 1;          // pots on this line (String Gear drops three on one buoy)
+        public int Size => Mathf.Max(1, size);
+    }
+
+    /// <summary>A townsperson's friendship (Neighbours): points (10 a heart, 0–100), and today's chat/gift.</summary>
+    [Serializable]
+    public class Friend
+    {
+        public string id;
+        public int points;
+        public int talkedDay = -1, giftDay = -1;
+    }
+
+    /// <summary>King Crab Season: seven days of quotas against Captain Tern, then a fish fry; again every ten days.</summary>
+    [Serializable]
+    public class SeasonData
+    {
+        public int number;              // seasons started
+        public int startDay = -1;       // day the current/last season began
+        public bool active;
+        public List<int> quota = new List<int>(), pip = new List<int>(), tern = new List<int>();
+        public int cups;                // King Crab Cups won
+        public int nextStart = -1;      // day the next season opens (-1: not scheduled)
+        public bool blowDay;            // the Big Blow is tonight
+    }
+
+    /// <summary>A named regular at the Salty Puffin: how often they've come and gone home happy.</summary>
+    [Serializable]
+    public class RegularData
+    {
+        public string id;
+        public int visits, happy;
+        public bool thanked;
+    }
+
+    /// <summary>A find washed up on the beach this morning (Neighbours: beachcombing).</summary>
+    [Serializable]
+    public class BeachFind
+    {
+        public string item;
+        public float x, y, z;
     }
 
     [Serializable]
@@ -48,6 +89,23 @@ namespace Saltmoss
         public bool boatDocked = true;
         public float boatX, boatZ, boatYaw;
         public string playTime = "";
+        // ---- the expansions (v1.2+)
+        public List<Friend> friends = new List<Friend>();
+        public SeasonData season = new SeasonData();
+        public string crew = "";            // who's crewing the Sally Mae today
+        public int crewDay = -1;
+        public List<RegularData> regulars = new List<RegularData>();
+        public List<string> shelf = new List<string>();     // the porch shelf, one item id per place ("" empty)
+        public List<BeachFind> beach = new List<BeachFind>();
+        public int beachDay = -1;
+        public int frontDay = -1;           // a front moves in this afternoon: the day, the hour, and the weather it brings
+        public float frontHour;
+        public int frontWeather;
+        public int fog;                     // lanes open through the fog bank (0-3)
+        public List<string> visited = new List<string>();
+        public float warmth = 1f;
+        public int festivalDay = -1;        // the next Lantern Night
+        public string sleptAt = "";         // a far berth where Pip slept aboard ("" = home)
     }
 
     /// <summary>The save file and everything that changes it: money, hold, shop stock, collection, upgrades, flags.</summary>

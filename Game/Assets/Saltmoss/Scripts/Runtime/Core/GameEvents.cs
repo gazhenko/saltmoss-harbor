@@ -23,6 +23,8 @@ namespace Saltmoss
                            D.weather >= (int)Weather.Squalls ? "squalls past the kelp. Watch for rogue waves" :
                            D.weather == (int)Weather.Fog ? "fog on the water. Mind the rocks, and the ice in the Deep" :
                            D.weather == (int)Weather.Showers ? "a bit of rain, nothing to fret about" : "a calm sea, flat as a pancake";
+                if (GameFlow.FrontComing)
+                    V["sea"] += $" — but a front's coming in about {GameFlow.Clock(D.frontHour)}, bringing {GameFlow.WeatherName(D.frontWeather).ToLowerInvariant()}";
                 done();
             });
             GameFlow.On("letters", (a, done) =>
@@ -130,6 +132,7 @@ namespace Saltmoss
                 if (CameraRig.I != null) { CameraRig.I.target = p.transform; CameraRig.I.boatMode = false; CameraRig.I.distance = 7.5f; CameraRig.I.pivotHeight = 1f; CameraRig.I.SnapBehindTarget(); }
             }
             if (GameFlow.I != null) GameFlow.I.place = GameFlow.Place.Town;
+            Schedules.SnapAll();
             yield return new WaitForSecondsRealtime(1.2f);
             for (float t = 1; t > 0f; t -= Time.unscaledDeltaTime / 0.8f) { g.alpha = t; yield return null; }
             g.alpha = 0f;

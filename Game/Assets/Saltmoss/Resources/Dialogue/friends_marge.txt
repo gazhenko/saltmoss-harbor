@@ -1,0 +1,307 @@
+# Marge — Neighbours: daily chat, gifts and the "letters to the sea" story chain (the confession; the bottle; the meeting).
+# Entry nodes: marge_chat, marge_gift, marge_story1, marge_story2, marge_story2_give, marge_story3 (triggered from marge_hub).
+
+# ------------------------------------------------------------------ daily chat
+=== marge_chat
+!event daily marge
+!if flag:marge_bottle_asked and !flag:marge_story2 -> marge_chat_bottle_mix
+-> marge_chat_pick
+
+=== marge_chat_bottle_mix
+!random marge_chat_bottle_reminder marge_chat_pick marge_chat_pick
+
+=== marge_chat_bottle_reminder
+@marge thinking: Any luck with a bottle, dear? Anything with a cork. [smug]The Sea's reply is written; it's merely awaiting its envelope.
+-> marge_more
+
+=== marge_chat_pick
+!if storm -> marge_chat_storm
+!if hour>=17 -> marge_chat_evening
+!if hearts:marge>=8 -> marge_chat_t3
+!if hearts:marge>=5 -> marge_chat_t2
+!if hearts:marge>=2 -> marge_chat_t1
+-> marge_chat_t0
+
+=== marge_chat_t0
+!random marge_chat_parcels marge_chat_fence marge_chat_gulls marge_chat_crossword marge_chat_news
+
+=== marge_chat_t1
+!random marge_chat_fence marge_chat_gulls marge_chat_timing marge_chat_pepper marge_chat_stamp marge_chat_crayon marge_chat_news
+
+=== marge_chat_t2
+!random marge_chat_timing marge_chat_stamp marge_chat_crayon marge_chat_granletters marge_chat_howareyou marge_chat_drawer marge_chat_news
+
+=== marge_chat_t3
+!random marge_chat_granletters marge_chat_drawer marge_chat_whistle marge_chat_column marge_chat_proud marge_chat_pepper marge_chat_news
+
+=== marge_chat_news
+!if flag:marge_story3 -> marge_chat_captain
+!if flag:lantern_announced -> marge_chat_scarf
+!if fog>=1 -> marge_chat_postcard
+!if season>=1 -> marge_chat_retired
+!if restoration>=1 -> marge_chat_secondbag
+-> marge_chat_parcels
+
+=== marge_chat_evening
+!random marge_chat_eve_gossip marge_chat_eve_nell
+
+=== marge_chat_parcels
+@marge neutral: Three parcels, two postcards and a letter addressed to "the puffin".
+@marge smug: I knew who it meant. [happy]I always know.
+-> marge_more
+
+=== marge_chat_fence
+@marge happy: I wrote a notice this morning with four semicolons in it. Four.
+@marge angry: Walter said it looked like a fence. [smug]Walter has never used a semicolon in his life. He thinks it's a wink.
+-> marge_more
+
+=== marge_chat_gulls
+@marge worried: The gulls have learned to open the post bag.
+@marge thinking: One of them took a postcard of Brinecliff, and I do believe it was {w}reading{/w} it.
+-> marge_more
+
+=== marge_chat_crossword
+@marge smug: Kipper on toast and the crossword. Finished both before eight.
+@marge neutral: The crossword put up more of a fight. [happy]Seven down was "pelican". I did feel seen.
+-> marge_more
+
+=== marge_chat_timing
+@marge smug: Walter polished his cap for twenty minutes this morning. Twenty. I timed it.
+@marge neutral: I have a clock for exactly this purpose. [happy]It was a gift. From me. To me.
+-> marge_more
+
+=== marge_chat_pepper
+@marge happy: Nell's been practising. The whole pier smells of pepper.
+@marge thinking: Lovely, really. [worried]My eyes have been watering since Tuesday.
+-> marge_more
+
+=== marge_chat_stamp
+@marge sad: The Professor posted another letter to the Royal Society. [thinking]Twelve, now.
+@marge happy: I put an extra stamp on. For luck. [smug]Don't tell him; he'd want to catalogue it.
+-> marge_more
+
+=== marge_chat_crayon
+@marge thinking: Another letter to the sea came in this morning. In crayon. Spelled "ocean" with two c's.
+@marge happy: I rather liked it. [smug]The sea won't mind. The sea isn't fussy about spelling; only about semicolons.
+-> marge_more
+
+=== marge_chat_granletters
+@marge neutral: Your gran posted one letter a year. Same address up the coast. Brinecliff.
+@marge smug: I never read them. [thinking]Officially. [sad]She had beautiful handwriting. Like rigging.
+-> marge_more
+
+=== marge_chat_howareyou
+@marge surprised: Thirty-one years a postmistress, and do you know, nobody's ever asked me how I am. [happy]Until you.
+@marge neutral: I'm well, dear. [smug]Thank you. Put it on the notice board.
+-> marge_more
+
+=== marge_chat_drawer
+@marge sad: I keep a drawer of letters that came back. "Not known at this address."
+@marge neutral: I can't throw them away. [thinking]Somebody wrote them. Somebody licked the stamp.
+-> marge_more
+
+=== marge_chat_whistle
+@marge smug: Between you and me — which is where everything stays, officially — this pier's the happiest I've seen it since the cannery whistle.
+@marge happy: I've had to order more stamps. [laugh]Twice.
+-> marge_more
+
+=== marge_chat_column
+@marge happy: I've started a new notice-board column. "Harbour News".
+@marge smug: Mostly it's you. [neutral]Semicolons throughout.
+-> marge_more
+
+=== marge_chat_proud
+@marge sad: Your gran would've written to tell you how proud she was.
+@marge thinking: Three semicolons and no exclamation marks. [happy]That was her way of shouting.
+-> marge_more
+
+=== marge_chat_storm
+@marge worried: A storm. Rain gets into the post bag and the ink runs.
+@marge angry: I've written to the weather about it. [smug]Twice. No reply. Typical.
+-> marge_more
+
+=== marge_chat_eve_gossip
+@marge smug: Evening gossip at Nell's. Strictly an information exchange.
+@marge happy: Nell provides chowder; I provide context.
+-> marge_more
+
+=== marge_chat_eve_nell
+@marge thinking: Nell thinks I come here for the chowder. [smug]I come for the view of Walter pretending not to listen.
+-> marge_more
+
+=== marge_chat_secondbag
+@marge happy: The lanterns are lit and the pier's full. I've bought a second post bag. [smug]Lavender. It was the only colour left.
+-> marge_more
+
+=== marge_chat_retired
+@marge smug: Captain Tern sent his letters here for a month before he turned up. "Captain Tern (retired)."
+@marge laugh: Retired! [neutral]He's at sea more than the gulls.
+-> marge_more
+
+=== marge_chat_postcard
+@marge worried: You've been beyond the fog. Do send a postcard next time, dear.
+@marge happy: I'd put it on the board. Top left. [smug]The good corner.
+-> marge_more
+
+=== marge_chat_scarf
+@marge happy: Lantern Night! I've ironed my good scarf.
+@marge smug: I've ironed Walter's, too. [neutral]He doesn't know yet.
+-> marge_more
+
+=== marge_chat_captain
+@marge happy: The Captain wrote to the Sea again. The Sea is thinking about her reply.
+@marge smug: The Sea has excellent penmanship. [neutral]The Sea also has a pelican's bedtime, so it won't be tonight.
+-> marge_more
+
+# ------------------------------------------------------------------ gifts
+=== marge_gift
+!event gift marge
+!if var:gift_reaction==none -> marge_gift_none
+!if var:gift_reaction==again -> marge_gift_again
+!if var:gift_id==message_bottle -> marge_gift_bottle
+!if var:gift_id==pocket_watch -> marge_gift_watch
+!if var:gift_id==sea_glass -> marge_gift_glass
+!if var:gift_reaction==loved -> marge_gift_loved
+!if var:gift_reaction==liked -> marge_gift_liked
+!if var:gift_reaction==disliked -> marge_gift_disliked
+-> marge_gift_neutral
+
+=== marge_gift_bottle
+@marge surprised: A message in a bottle! Oh, {name}. Someone wrote to the sea and it came to me.
+@marge happy: As it should. [smug]I'll answer it properly. On the good paper.
+-> marge_more
+
+=== marge_gift_watch
+@marge surprised: A pocket watch! Stopped at ten past four. [smug]Tea time. Finally, a clock with sense.
+@marge happy: Thank you, dear. It'll sit by my other clock. They can disagree.
+-> marge_more
+
+=== marge_gift_glass
+@marge happy: Sea glass. "Like a little piece of sky," Shelby says.
+@marge thinking: She's right, the loud thing. [smug]I'll keep it on the counter. Thank you, dear.
+-> marge_more
+
+=== marge_gift_loved
+@marge surprised: Oh! {gift}! [happy]Dear, you shouldn't have. [smug]You absolutely should have. Thank you.
+!gesture marge Nod
+-> marge_more
+
+=== marge_gift_liked
+@marge happy: {gift}. How thoughtful. [smug]It shall go on the shelf behind the stamps, where I can see it. Thank you, dear.
+-> marge_more
+
+=== marge_gift_neutral
+@marge thinking: {gift}. Well. [happy]It's the thought, dear, and the thought is lovely. [neutral]The item is… also present.
+-> marge_more
+
+=== marge_gift_disliked
+@marge worried: {gift}? Oh — oh dear, the {w}smell{/w}. [angry]{name}, this is a post office.
+@marge neutral: Thank you. [worried]Take it to Nell. Quickly. Out the side door.
+-> marge_more
+
+=== marge_gift_none
+@marge smug: Nothing? That's all right. [happy]You came to see me, and that's a kind of letter.
+-> marge_more
+
+=== marge_gift_again
+@marge happy: Another? One gift a day, dear. [smug]It's not a rule. It's an {w}understanding{/w}.
+-> marge_more
+
+# ------------------------------------------------------------------ story 1: the Sea writes back
+=== marge_story1
+@marge thinking: Can I trust you with something, dear? [smug]Of course I can; you're a puffin. Puffins don't gossip. That's my department.
+@marge neutral: You know Shelby posts letters to the sea. "To the Sea, care of the Ocean." In crayon.
+@pip happy: She's told me. She's waiting for a reply.
+@marge neutral: She's had eleven.
+@pip surprised: Eleven?! [thinking]From… the sea?
+@marge smug: From the sea. In blue ink, on the good paper. [worried]Signed "The Sea", with a wavy line underneath. I practised the wavy line.
+@marge sad: The first one came in and I thought, I can't put this in the dead-letter drawer. A child wrote to the sea.{p} So the sea wrote back.
+@marge happy: The sea thinks her sea glass collection is {b}magnificent{/b}. The sea has advice about tide pools. [smug]The sea uses semicolons; quite a lot of them.
+? That's the loveliest thing I've ever heard -> marge_story1_lovely
+? What does she write about? -> marge_story1_about
+
+=== marge_story1_lovely
+@marge surprised: Is it? [happy]Well. Yes. Perhaps it is. [angry]If you tell Walter, I'll deny it with my whole beak.
+-> marge_story1_end
+
+=== marge_story1_about
+@marge thinking: Shells, mostly. A crab called Clawdius. [smug]And you, lately. "The puffin captain." She thinks you hung the moon, dear.
+-> marge_story1_end
+
+=== marge_story1_end
+@marge neutral: She mustn't know. Not yet. [sad]Children need the sea to answer. Grown-ups need the sea to stay the sea.
+@pip happy: Your secret's safe, Marge. [smug]Officially.
+@marge laugh: Officially! [happy]Oh, I've taught you something. Toodle-oo, dear.
+!jingle jingle_story
+!flag marge_story1
+!hearts marge 10
+-> marge_more
+
+# ------------------------------------------------------------------ story 2: a reply in a bottle
+=== marge_story2
+@marge worried: Dear, I have a problem of a postal nature.
+@marge neutral: The Captain — Shelby — has written to ask why the sea always answers in a plain envelope. [thinking]"Does the sea not have bottles?"
+@marge angry: Of course the sea has bottles! The sea is {w}made{/w} of bottles! [neutral]But the Post Office is not.
+@marge thinking: If I could put the next reply in a proper bottle, dredged up and salty, and have it… found. On the beach. By someone with a boat.
+@pip laugh: You want me to post a letter from the sea.
+@marge smug: I want you to deliver the mail, dear. It's what we do.
+? I've got a bottle right here -> marge_story2_give | if has:message_bottle
+? I'll find one on the seabed -> marge_story2_ask
+
+=== marge_story2_ask
+!flag marge_bottle_asked
+@marge happy: Splendid. Anything with a cork; I'll do the rest.
+-> marge_more
+
+=== marge_story2_give
+!take message_bottle 1
+!sfx item_get
+@narrator neutral: Marge empties the bottle, dries it with a tea towel, and slides in a folded letter with a wavy line on the back.
+@marge neutral: Tide pools. Early, before seven; she's always early. [smug]Half under a rock, so it's a {w}find{/w}.
+@pip determined: The sea's mail, delivered.
+@narrator neutral: Next morning, from the post office window, Marge watches a small hermit crab sprint up the beach holding a bottle over her head.
+@marge happy: {pp}Listen. [surprised]You can hear her from here.
+@narrator neutral: Somewhere down the pier, very faintly: "IT'S FROM THE SEA! IT CAME IN A BOTTLE! IT'S GOT SEMICOLONS!"
+@marge sad: {pp}[happy]Well. [smug]Good. Semicolons. She noticed.
+!jingle jingle_story
+!flag marge_story2
+!hearts marge 10
+-> marge_more
+
+# ------------------------------------------------------------------ story 3: the Sea and the Captain
+=== marge_story3
+@marge thinking: Dear, the Captain has written something I can't answer.
+@marge neutral: "Dear Sea. I have a new shell now and it's the best shell ever. I want to show you. Can you come to the pier? Love, the Captain."
+@marge sad: And a drawing of me. [neutral]Of the sea, I mean. With a hat.
+@pip thinking: What are you going to do?
+@marge determined: Deliver it. In person. [worried]I've been the Sea for eleven letters; I can manage one afternoon.
+? Shall I come with you? -> marge_story3_come
+? She'll be so happy -> marge_story3_happy
+
+=== marge_story3_come
+@marge happy: Would you? [smug]Just stand there and look like a captain. You're good at that.
+-> marge_story3_pools
+
+=== marge_story3_happy
+@marge worried: Or furious. Children are. [neutral]Come along. I'll need a witness either way.
+-> marge_story3_pools
+
+=== marge_story3_pools
+@narrator neutral: The tide pools. Shelby is polishing her conch with a scrap of sail. Marge clears her throat. It takes two goes.
+@marge neutral: Captain Shelby. I have a letter. From the Sea.
+@shelby surprised: ANOTHER one? Already? [thinking]Wait. You're not the postie today. You're…
+@shelby surprised: {pp}You've got blue ink on your feathers.
+@marge sad: {pp}I do. [neutral]I have had blue ink on my feathers for eleven letters, Captain. I'm afraid the Sea was a pelican all along.
+@narrator neutral: A very long pause. The gulls stop. Even the tide seems to wait.
+@shelby angry: You…
+@shelby laugh: {b}YOU DID THE WAVY LINE!{/b} [surprised]Did you do the wavy line? I LOVED the wavy line!
+@marge surprised: I… did do the wavy line. [happy]I practised it.
+@shelby happy: And the semicolons! Nobody else does semicolons! [laugh]I KNEW the sea was clever but I didn't know it was THIS clever!
+@shelby neutral: Marge.{p} Marge. Does the sea… still get my letters?
+@marge happy: Every one, Captain. The Sea reads them twice and keeps them in the good drawer. [smug]And the Sea would like to see this shell she's heard so much about.
+!gesture shelby Hop
+@pip happy: (Shelby showed her every sticker. Marge said "magnificent" nine times. I counted.)
+!jingle jingle_story
+!flag marge_story3
+!hearts marge 10
+-> marge_more

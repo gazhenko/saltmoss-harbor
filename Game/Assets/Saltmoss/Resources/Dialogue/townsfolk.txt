@@ -3,10 +3,22 @@
 # ------------------------------------------------------------------ Marge
 === marge_hub
 !if !flag:met_marge -> marge_first
+# --- Lantern Night (B): lantern.txt. The code sets lantern_soon two days before; lantern_announce sets lantern_announced.
+!if flag:lantern_soon and !flag:lantern_announced -> lantern_announce
+# --- story chain (B): friends_marge.txt
+!if hearts:marge>=2 and !flag:marge_story1 and flag:met_shelby -> marge_story1
+!if flag:marge_bottle_asked and !flag:marge_story2 and has:message_bottle -> marge_story2_give
+!if hearts:marge>=5 and flag:marge_story1 and !flag:marge_story2 and !flag:marge_bottle_asked -> marge_story2
+!if hearts:marge>=8 and flag:marge_story2 and !flag:marge_story3 and flag:shelby_home -> marge_story3
+-> marge_menu
+
+=== marge_menu
 !mumble marge
 @marge neutral: Saltmoss Post Office, Marge speaking. {p}[smug]Well — Marge standing. What can I do for you, dear?
 ? Send off my orders -> marge_send | if orders>0
-? Any letters for me? -> marge_letters
+? Any letters for me? -> marge_letters | if orders==0
+? How are things? -> marge_chat
+? I brought you something -> marge_gift
 ? Any gossip? -> marge_gossip
 ? Just passing by! -> marge_bye
 
@@ -70,9 +82,25 @@
 # ------------------------------------------------------------------ Professor Inkwell
 === inkwell_hub
 !if !flag:met_inkwell -> inkwell_first
+# --- Beyond the Fog (C): fog.txt
+!if flag:queen_done and !flag:grand_opening_done -> grand_opening
+# --- story chain (B): friends_inkwell.txt
+!if hearts:inkwell>=2 and !flag:inkwell_story1 -> inkwell_story1
+!if hearts:inkwell>=5 and flag:inkwell_story1 and !flag:inkwell_story2 -> inkwell_story2
+!if hearts:inkwell>=8 and flag:inkwell_story2 and !flag:inkwell_story3 and donated>=25 -> inkwell_story3
+-> inkwell_menu
+
+=== inkwell_menu
 !mumble inkwell
 @inkwell happy: Ah, {name}! Welcome, welcome to the Tidewrack Museum! Have you brought me wonders?
 ? I have something to donate! -> inkwell_donate
+? How are things? -> inkwell_chat
+? I brought you something -> inkwell_gift
+? About Gran's chart… -> inkwell_chart | if flag:chart_found
+? Anything else? -> inkwell_hub_else
+
+=== inkwell_hub_else
+@inkwell neutral: Yes, yes, do go on.
 ? Buy my extra treasures? -> inkwell_dupes
 ? Tell me about the museum -> inkwell_about
 ? Just looking around -> inkwell_bye
@@ -127,9 +155,22 @@
 !mumble shelby
 !if has:grand_conch and !flag:shelby_home -> shelby_conch
 !if has:sea_glass and !flag:shelby_glass -> shelby_glass
+# --- story chain (B): friends_shelby.txt
+!if hearts:shelby>=2 and !flag:shelby_story1 -> shelby_story1
+!if hearts:shelby>=5 and flag:shelby_story1 and !flag:shelby_story2 -> shelby_story2
+!if hearts:shelby>=8 and flag:shelby_story2 and !flag:shelby_story3 and flag:shelby_home -> shelby_story3
+-> shelby_menu
+
+=== shelby_menu
 @shelby happy: Hi {name}! {w}Hiiii!{/w} Did you find anything SHINY?
-? What are you doing? -> shelby_doing
+? How are things? -> shelby_chat
+? I brought you something -> shelby_gift
+? Want to crew on the Sally Mae today? -> crew_ask_shelby | if flag:season_open
 ? Here's a sticker for you! -> shelby_sticker | unless flag:shelby_sticker
+? See you, Shelby! -> shelby_bye
+
+=== shelby_more
+? Something else -> shelby_hub
 ? See you, Shelby! -> shelby_bye
 
 === shelby_first
@@ -188,6 +229,7 @@
 @narrator neutral: Underneath, in Walter's careful chalk: {w}"Always take a wave on the bow."{/w}
 
 === pip_door
+!if flag:chart_ready and !flag:chart_found -> chart_found
 !if hour<17 -> pip_door_day
 @pip sleepy: Home sweet shack. Gran's quilt is still on the bed.
 ? Sleep until morning -> pip_sleep
@@ -207,3 +249,7 @@
 
 === boat_late
 @pip sleepy: It's far too late to go out to sea. Even the fish are asleep.
+
+=== pip_shelf
+@pip happy: Gran's old porch shelf. [thinking]Room for twelve treasures, if I choose carefully.
+!event shelf

@@ -13,6 +13,8 @@ namespace Saltmoss
     {
         public static SeaHazards I { get; private set; }
         float waveTimer = 60f;
+        /// <summary>How fast rogue waves come (higher while towing the Belle through the Big Blow).</summary>
+        public static float RogueRate = 1f;
         public bool WaveIncoming { get; private set; }
         public Vector3 WaveDir { get; private set; }
         readonly List<GameObject> iceLumps = new List<GameObject>();
@@ -33,19 +35,19 @@ namespace Saltmoss
             // rogue waves
             if (atSea && !WaveIncoming && rough > 0.45f && (stormy || rough > 0.7f))
             {
-                waveTimer -= Time.deltaTime;
+                waveTimer -= Time.deltaTime * RogueRate;
                 if (waveTimer <= 0f) StartCoroutine(Rogue(boat));
             }
             else if (!atSea) waveTimer = Random.Range(40f, 70f);
 
             // ice in the Grey Deep, faster in fog/storm and at night
-            if (atSea && boat.CurrentZone == Zone.Deep)
+            if (atSea && (boat.CurrentZone == Zone.Deep || boat.CurrentZone == Zone.Ice))
             {
-                float rate = (stormy ? 1.6f : 1f) * (D.weather == (int)Weather.Fog ? 1.4f : 1f) * (DayCycle.I != null && DayCycle.I.IsNight ? 1.4f : 1f) * (GameState.Has("hull") ? 0.6f : 1f);
+                float rate = (boat.CurrentZone == Zone.Ice ? 1.5f : 1f) * (stormy ? 1.6f : 1f) * (D.weather == (int)Weather.Fog ? 1.4f : 1f) * (DayCycle.I != null && DayCycle.I.IsNight ? 1.4f : 1f) * (GameState.Has("hull") ? 0.6f : 1f);
                 boat.Ice = Mathf.Min(1f, boat.Ice + Time.deltaTime * rate / 150f);
                 if (!GameState.Flag("ice_tip") && boat.Ice > 0.3f) { GameState.SetFlag("ice_tip"); GameState.Say("Ice is building on the rails! Knock it off before she gets sluggish."); }
             }
-            else if (!atSea || boat.CurrentZone != Zone.Deep) boat.Ice = Mathf.Max(0f, boat.Ice - Time.deltaTime / (boat.Docked ? 10f : 90f));
+            else if (!atSea || (boat.CurrentZone != Zone.Deep && boat.CurrentZone != Zone.Ice)) boat.Ice = Mathf.Max(0f, boat.Ice - Time.deltaTime / (boat.Docked ? 10f : 90f));
             UpdateIceLumps(boat);
         }
 
@@ -59,6 +61,7 @@ namespace Saltmoss
             string side = Mathf.Abs(ang) < 30f ? "dead ahead" : ang > 0 ? "off the starboard bow" : "off the port bow";
             AudioDirector.Play("foghorn", boat.transform.position, 0.8f, 0f);
             GameState.Say($"ROGUE WAVE {side}! Turn into it!");
+            Crew.Bark("wave");
             GameInput.Impulse(0.2f, 0.1f, 0.4f);
             float warn = 5f;
             while (warn > 0f)

@@ -2,10 +2,27 @@
 
 === nell_hub
 !if !flag:met_nell -> nell_first
+# --- story chain (B): friends_nell.txt. The item asks don't nag: the hand-over only fires when Pip has the goods.
+!if flag:nell_cod_asked and !flag:nell_story1 and has:cod:2 -> nell_story1_give
+!if hearts:nell>=2 and !flag:nell_story1 and !flag:nell_cod_asked -> nell_story1
+!if flag:nell_secret_asked and !flag:nell_story2 and has:dungeness and has:sea_urchin -> nell_story2_give
+!if hearts:nell>=5 and flag:nell_story1 and !flag:nell_story2 and !flag:nell_secret_asked -> nell_story2
+!if hearts:nell>=8 and flag:nell_story2 and !flag:nell_story3 and flag:lantern_soon -> nell_story3
+!if hearts:nell>=8 and flag:nell_story2 and !flag:nell_story3 and festival -> nell_story3
+-> nell_menu
+
+=== nell_menu
 !mumble nell
 @nell happy: Hiya, {name}! What's cooking? {p}[laugh]Besides my chowder. Obviously.
 ? Open the shop -> nell_open | if stock>0
 ? Open the shop -> shop_empty | if stock==0
+? How are things? -> nell_chat
+? I brought you something -> nell_gift
+? Want to crew on the Sally Mae today? -> crew_ask_nell | if flag:season_open
+? Anything else? -> nell_hub_else
+
+=== nell_hub_else
+@nell neutral: Go on, love.
 ? Let's fix up the shop -> nell_upgrades
 ? Buy my junk? -> nell_junk
 ? How's business? -> nell_business
@@ -64,6 +81,14 @@
 !sfx item_get
 @pip happy: Mmm! What's in it?
 @nell smug: Secret recipe. [thinking]It's mostly potatoes. [happy]And love. And a {s}suspicious{/s} amount of pepper.
+? Could I take a flask for the boat? (25 sand dollars) -> nell_flask | if money>=25
+? Just the taste, thanks! -> nell_more
+
+=== nell_flask
+!money -25
+!give chowder_flask 1
+@nell happy: One flask of chowder, corked and steaming. [smug]Don't drink it all before you've cleared the harbour mouth.
+@nell laugh: Your gran kept one in the wheelhouse. Said it was ballast. [happy]It was never ballast.
 -> nell_more
 
 === nell_more

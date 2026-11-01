@@ -12,8 +12,21 @@ namespace Saltmoss
     public class CrabPots : MonoBehaviour
     {
         public static CrabPots I { get; private set; }
-        public const float FillMinutes = 14f;      // game minutes per crab
-        public static int OnDeck => GameState.PotCount - GameState.D.pots.Count;
+        public const float FillMinutes = 45f;      // game minutes per crab: a pot wants a good soak
+        public const int OvernightBonus = 3;       // a pot left out overnight comes up heaving
+
+        public static int OnDeck
+        {
+            get
+            {
+                int n = GameState.PotCount;
+                foreach (var p in GameState.D.pots) n -= p.Size;
+                return n;
+            }
+        }
+
+        /// <summary>With String Gear and three pots to hand, a drop shoots a whole string.</summary>
+        public static int NextDropSize => GameState.Has("string_gear") && OnDeck >= 3 ? 3 : 1;
 
         class Buoy { public PotState s; public Transform t; public Transform visual; }
         readonly List<Buoy> buoys = new List<Buoy>();
@@ -74,7 +87,9 @@ namespace Saltmoss
         public static int Crabs(PotState s)
         {
             float soak = GameState.AbsMinutes - s.droppedAt;
-            int max = s.zone == (int)Zone.Deep ? 9 : s.zone == (int)Zone.Kelp ? 8 : 6;
+            int max = s.zone == (int)Zone.Shallows ? 6 : s.zone == (int)Zone.Kelp ? 8 : 9;
+            // left out across a night (dropped on an earlier day): the pot comes up heaving
+            if (Mathf.FloorToInt(s.droppedAt / 1440f) < GameState.D.day) max += OvernightBonus;
             return Mathf.Clamp(Mathf.FloorToInt(soak / FillMinutes), 0, max);
         }
 
@@ -94,15 +109,24 @@ namespace Saltmoss
             AudioDirector.Play("pot_drop", pos, 1f);
             SeaState.AddFoam(pos, 2.5f, 1f);
             for (int i = 0; i < 6; i++) CottonPuff.Emit(pos + Random.insideUnitSphere * 0.6f, Color.white, 0.5f, new Vector3(Random.Range(-1f, 1f), Random.Range(2f, 4f), Random.Range(-1f, 1f)), 0.9f);
-            var s = new PotState { x = pos.x, z = pos.z, droppedAt = GameState.AbsMinutes, zone = (int)boat.ZoneAt(pos), colour = GameState.D.pots.Count };
+            int size = NextDropSize;
+            var s = new PotState { x = pos.x, z = pos.z, droppedAt = GameState.AbsMinutes, zone = (int)boat.ZoneAt(pos), colour = GameState.D.pots.Count, size = size };
+            if (size > 1)
+                for (int k = 1; k < size; k++)
+                {
+                    // the rest of the string pays out over the side
+                    yield return new WaitForSeconds(0.35f);
+                    AudioDirector.Play("pot_drop", pos - boat.transform.forward * (k * 2f), 0.8f);
+                    SeaState.AddFoam(pos - boat.transform.forward * (k * 2f), 2f, 0.9f);
+                }
             GameState.D.pots.Add(s);
             SpawnBuoy(s);
             GameState.Notify();
             yield return new WaitForSeconds(0.5f);
             p.MoveAboard(boat.helm, Activity.Helm);
             boat.Busy = false;
-            if (!GameState.Flag("dropped_pot")) { GameState.SetFlag("dropped_pot"); GameState.Say("Pot's down! Give it a while to soak, then come back and haul it."); }
-            else GameState.Say($"Pot dropped. {OnDeck} left on deck.");
+            if (!GameState.Flag("dropped_pot")) { GameState.SetFlag("dropped_pot"); GameState.Say("Pot's down! Give it a good soak — the longer the better, overnight best of all."); }
+            else GameState.Say(size > 1 ? $"A string of {size} pots is down! {OnDeck} left on deck." : $"Pot dropped. {OnDeck} left on deck.");
             PotsVisual.Refresh();
         }
 
@@ -123,6 +147,7 @@ namespace Saltmoss
             ui.Show("HAUL!", $"Hold {key} to winch — keep the needle in the green", "too tight", "slack");
             float rough = SeaState.I != null ? SeaState.I.Roughness01(boat.transform.position) : 0f;
             float width = (GameState.Has("winch") ? 0.3f : 0.22f) * (s.tangled ? 0.75f : 1f) * (1f - rough * 0.25f);
+            int size = s.Size, surfaced = 0;
             float centre = 0.5f, tension = 0f, progress = 0f, t = 0f, groan = 0f;
             var winchAudio = gameObject.AddComponent<AudioSource>();
             winchAudio.clip = AudioDirector.Bank.Get("winch_loop");
@@ -140,7 +165,17 @@ namespace Saltmoss
                 bool hold = GameInput.UseTool.IsPressed() || GameInput.Interact.IsPressed();
                 tension = Mathf.MoveTowards(tension, hold ? 1f : 0f, dt * (hold ? 0.75f : 0.9f));
                 bool inBand = Mathf.Abs(tension - centre) < width * 0.5f;
-                if (inBand) progress += dt * 0.17f;
+                if (inBand) progress += dt * 0.17f / (1f + (size - 1) * 0.55f);   // a string is a longer pull
+                // each pot on the string breaks the surface in turn
+                if (size > 1 && surfaced < size - 1 && progress >= (surfaced + 1f) / size)
+                {
+                    surfaced++;
+                    AudioDirector.Play("pot_surface", boat.transform.position, 0.9f);
+                    AudioDirector.Play("crab_clatter", boat.transform.position, 0.6f);
+                    SeaState.AddFoam(boat.transform.position - boat.transform.right * 3f, 2.2f, 1f);
+                    GameInput.Impulse(0.3f, 0.2f, 0.15f);
+                    ui.Hint($"Pot {surfaced} of {size} aboard! Keep winching…");
+                }
                 if (tension > centre + width * 0.5f + 0.15f)
                 {
                     groan -= dt;
@@ -164,15 +199,16 @@ namespace Saltmoss
             yield return new WaitForSeconds(0.5f);
             AudioDirector.Play("crab_clatter", boat.transform.position, 1f);
             // roll the catch
-            int n = Crabs(s);
+            int perPot = Crabs(s), n = perPot * size;
             var rng = new System.Random((int)(s.droppedAt * 13 + s.x));
+            float throwBack = Crew.Today == "nell" ? 0.06f : 0.18f;   // Nell sorts with a practised eye
             var tally = new Dictionary<string, int>();
             int tossed = 0;
             var firsts = new List<ItemDef>();
             bool night = DayCycle.I != null && DayCycle.I.IsNight;
             for (int i = 0; i < n; i++)
             {
-                if (rng.NextDouble() < 0.18) { tossed++; continue; }   // too little: back it goes
+                if (rng.NextDouble() < throwBack) { tossed++; continue; }   // too little: back it goes
                 var d = Catalog.Roll(Kind.Crab, (Zone)s.zone, night, GameState.D.weather >= (int)Weather.Squalls ? 1f : 0f, rng, GameState.D.restoration * 0.3f);
                 if (d == null) continue;
                 if (rng.NextDouble() < 0.06) d = Catalog.Roll(Kind.Junk, (Zone)s.zone, night, 0f, rng);
@@ -187,6 +223,10 @@ namespace Saltmoss
             GameState.Notify();
             PotsVisual.Refresh();
             DeckCatch.Spill(boat, tally);
+            Crew.OnHaul(tally.Count > 0);
+            int crabs = 0;
+            foreach (var kv in tally) if (Catalog.Get(kv.Key)?.kind == Kind.Crab) crabs += kv.Value;
+            Season.Landed(crabs);
             if (tally.Count == 0) GameState.Say(n == 0 ? "Empty! It needed longer to soak." : "Only little ones — all tossed back. Good steward!");
             else
             {

@@ -1,0 +1,304 @@
+# Professor Inkwell — Neighbours: daily chat, gifts and the Royal Society story chain (eleven letters; the reply; the verdict).
+# Entry nodes: inkwell_chat, inkwell_gift, inkwell_story1, inkwell_story2, inkwell_story3 (triggered from inkwell_hub).
+
+# ------------------------------------------------------------------ daily chat
+=== inkwell_chat
+!event daily inkwell
+!if storm -> inkwell_chat_storm
+!if hour>=19 -> inkwell_chat_stars
+!if hearts:inkwell>=8 -> inkwell_chat_t3
+!if hearts:inkwell>=5 -> inkwell_chat_t2
+!if hearts:inkwell>=2 -> inkwell_chat_t1
+-> inkwell_chat_t0
+
+=== inkwell_chat_t0
+!random inkwell_chat_limpet inkwell_chat_egg inkwell_chat_drip inkwell_chat_labels inkwell_chat_news
+
+=== inkwell_chat_t1
+!random inkwell_chat_limpet inkwell_chat_drip inkwell_chat_cap inkwell_chat_stamp inkwell_chat_arms inkwell_chat_litmus inkwell_chat_eightletters inkwell_chat_news
+
+=== inkwell_chat_t2
+!random inkwell_chat_cap inkwell_chat_arms inkwell_chat_litmus inkwell_chat_jar inkwell_chat_creaks inkwell_chat_tours inkwell_chat_news
+
+=== inkwell_chat_t3
+!random inkwell_chat_jar inkwell_chat_creaks inkwell_chat_tours inkwell_chat_exhibitone inkwell_chat_chair inkwell_chat_fillboat inkwell_chat_news
+
+=== inkwell_chat_news
+!if flag:inkwell_story3 -> inkwell_chat_mirror
+!if flag:inkwell_story2 and donated>=25 -> inkwell_chat_dusted
+!if flag:inkwell_story2 -> inkwell_chat_counting
+!if fog>=1 -> inkwell_chat_fog
+!if season>=1 -> inkwell_chat_claw
+!if restoration>=1 -> inkwell_chat_crowds
+-> inkwell_chat_egg
+
+=== inkwell_chat_stars
+!random inkwell_chat_stars_a inkwell_chat_stars_b
+
+=== inkwell_chat_limpet
+@inkwell thinking: I've been timing how long a limpet takes to notice me. Four hours.
+@inkwell happy: Then it moved a quarter of an inch. [laugh]Thrilling day. I wrote it up.
+-> inkwell_more
+
+=== inkwell_chat_egg
+@inkwell smug: Breakfast was a boiled egg and a chapter on barnacles.
+@inkwell thinking: The egg was undercooked. [happy]The chapter was not.
+-> inkwell_more
+
+=== inkwell_chat_drip
+@inkwell surprised: The roof dripped in a new place today. Three inches to the left.
+@inkwell thinking: I've catalogued it. [smug]Drip number forty-one. It has a little label.
+-> inkwell_more
+
+=== inkwell_chat_labels
+@inkwell angry: A gull has been stealing my labels. Only the Latin ones.
+@inkwell thinking: I suspect it's learning. [worried]I suspect it's learning faster than I did.
+-> inkwell_more
+
+=== inkwell_chat_cap
+@inkwell sad: Walter won't let me display his cap. "Harbourmasters of the North: a Retrospective."
+@inkwell happy: I've made the sign anyway. [smug]In hope. Hope is a kind of exhibit.
+-> inkwell_more
+
+=== inkwell_chat_stamp
+@inkwell thinking: Marge puts an extra stamp on my letters to the Society. She thinks I don't notice.
+@inkwell happy: I notice everything. [laugh]It's my only skill. That and eight-handed filing.
+-> inkwell_more
+
+=== inkwell_chat_arms
+@inkwell laugh: Shelby asked me how many legs an octopus has. I said arms, eight, and she counted them twice to be sure.
+@inkwell smug: Rigorous child. [happy]I may make her a junior fellow.
+-> inkwell_more
+
+=== inkwell_chat_litmus
+@inkwell thinking: Nell's chowder has a pH of exactly delicious. I tested.
+@inkwell worried: She was not pleased about the litmus paper. [laugh]The paper went pink. So did Nell.
+-> inkwell_more
+
+=== inkwell_chat_eightletters
+@inkwell determined: I'm teaching myself to write with all eight arms at once. Eight letters, eight subjects.
+@inkwell laugh: Marge's face when I posted them. [thinking]Two were upside down. I'm told that's a style.
+-> inkwell_more
+
+=== inkwell_chat_jar
+@inkwell happy: Your gran brought me my first exhibit. A lumpsucker in a jam jar. I was twelve.
+@inkwell sad: I still have the jar. [thinking]Not the lumpsucker. He retired.
+-> inkwell_more
+
+=== inkwell_chat_creaks
+@inkwell thinking: The Persistence creaks at night. I used to think it was the hull settling.
+@inkwell happy: Now I think she's pleased to be useful. [smug]Ships are vain. It's documented.
+-> inkwell_more
+
+=== inkwell_chat_tours
+@inkwell sad: Do you know, when the museum was empty I used to give the tours anyway. To the drip.
+@inkwell laugh: The drip was very attentive. [happy]Never once interrupted.
+-> inkwell_more
+
+=== inkwell_chat_exhibitone
+@inkwell happy: I've started telling visitors "the museum was filled by Pip".
+@inkwell smug: They say "who's Pip?" and I say "ah, now, that's exhibit one."
+-> inkwell_more
+
+=== inkwell_chat_chair
+@inkwell smug: I've put a chair by the window for you. Curator's assistant.
+@inkwell happy: No duties. [thinking]Just a chair. [laugh]With a cushion. The cushion was difficult to source.
+-> inkwell_more
+
+=== inkwell_chat_fillboat
+@inkwell sad: Your gran once told me, "Inkwell, you'll fill that boat." I said, "with what?"
+@inkwell happy: She said, "with whatever that puffin brings back." [thinking]She meant you. I didn't know that then. I do now.
+-> inkwell_more
+
+=== inkwell_chat_storm
+@inkwell surprised: A storm! Oh, splendid, oarfish weather. [worried]Not for you. For the oarfish.
+@inkwell neutral: Do stay in. [thinking]I'll be timing the drips. They speed up.
+-> inkwell_more
+
+=== inkwell_chat_stars_a
+@inkwell happy: The stars, {name}. I come out to catalogue them.
+@inkwell thinking: They're very far away and refuse to be labelled. [smug]I respect that in a specimen.
+-> inkwell_more
+
+=== inkwell_chat_stars_b
+@inkwell thinking: That one's the Crab. That one's the Fishes. [laugh]Somebody up there had my job before me.
+@inkwell sad: Your gran knew all of them. [happy]Steered by them. I just name them.
+-> inkwell_more
+
+=== inkwell_chat_crowds
+@inkwell happy: Visitors! Actual visitors! Three this morning, and one of them wasn't lost.
+@inkwell laugh: I gave the tour twice. [smug]The second time, the drip got a mention.
+-> inkwell_more
+
+=== inkwell_chat_claw
+@inkwell thinking: Captain Tern donated a crab claw the size of my monocle. I asked where the rest of the crab was.
+@inkwell laugh: He said, "in me."
+-> inkwell_more
+
+=== inkwell_chat_fog
+@inkwell surprised: Beyond the fog! You've been where the chart points!
+@inkwell happy: Tell me everything. Twice. [determined]I'll take notes with four arms and gesture with the rest.
+-> inkwell_more
+
+=== inkwell_chat_counting
+@inkwell thinking: Twenty-five catalogued exhibits. I count the shelves every morning.
+@inkwell happy: The number goes up when you've been to sea. [smug]It's the only science I need.
+-> inkwell_more
+
+=== inkwell_chat_dusted
+@inkwell surprised: Twenty-five! We have twenty-five! [worried]Any visitor could be the Society.
+@inkwell determined: I've dusted everything twice. [laugh]Even the drip.
+-> inkwell_more
+
+=== inkwell_chat_mirror
+@inkwell happy: A Corresponding Museum of the Royal Society. I say it in the mirror every morning.
+@inkwell smug: The mirror is very impressed. [laugh]The drip remains neutral.
+-> inkwell_more
+
+# ------------------------------------------------------------------ gifts
+=== inkwell_gift
+!event gift inkwell
+!if var:gift_reaction==none -> inkwell_gift_none
+!if var:gift_reaction==again -> inkwell_gift_again
+!if var:gift_id==ammonite -> inkwell_gift_ammonite
+!if var:gift_id==megalodon_tooth -> inkwell_gift_tooth
+!if var:gift_id==diving_helmet -> inkwell_gift_helmet
+!if var:gift_reaction==loved -> inkwell_gift_loved
+!if var:gift_reaction==liked -> inkwell_gift_liked
+!if var:gift_reaction==disliked -> inkwell_gift_disliked
+-> inkwell_gift_neutral
+
+=== inkwell_gift_ammonite
+@inkwell surprised: An ammonite! A spiral clock from before fish had faces! [happy]Oh, {name}.
+@inkwell smug: I shall sleep with it under my pillow. [thinking]Scientifically.
+!gesture inkwell Cheer
+-> inkwell_more
+
+=== inkwell_gift_tooth
+@inkwell surprised: A megalodon tooth! Bigger than my head! [thinking]Well. Roughly my head.
+@inkwell laugh: I'm going to hold it up and say "ahh" at visitors. Thank you!
+-> inkwell_more
+
+=== inkwell_gift_helmet
+@inkwell surprised: A diving helmet! [happy]I'm going to wear it. [thinking]Can I wear it?
+@inkwell laugh: I'm going to wear it. [happy]Thank you, {name}. Mind the drip; it echoes in here.
+-> inkwell_more
+
+=== inkwell_gift_loved
+@inkwell surprised: {gift}! For me? Not for the museum — for {b}me{/b}?
+@inkwell happy: Oh, I could hug you. All eight. [laugh]Brace yourself.
+!gesture inkwell Cheer
+-> inkwell_more
+
+=== inkwell_gift_liked
+@inkwell happy: {gift}! Splendid, splendid! [smug]Everything is interesting if you look long enough, and I always look long enough.
+-> inkwell_more
+
+=== inkwell_gift_neutral
+@inkwell thinking: {gift}. Hm! [happy]A mystery! I love a mystery. I'll put it on the desk and stare at it till it confesses.
+-> inkwell_more
+
+=== inkwell_gift_disliked
+@inkwell thinking: {gift}. Well, it's… [happy]no, I like it. I like everything. [laugh]It's a condition.
+-> inkwell_more
+
+=== inkwell_gift_none
+@inkwell happy: No gift? Your company is a specimen of the finest kind. [smug]I shan't label you. Yet.
+-> inkwell_more
+
+=== inkwell_gift_again
+@inkwell surprised: Another one! Oh — one a day, {name}, or I shall explode with gratitude and the drip will have the museum.
+-> inkwell_more
+
+# ------------------------------------------------------------------ story 1: eleven letters
+=== inkwell_story1
+@narrator neutral: Professor Inkwell is at his desk, surrounded by paper. One arm writes; two hold cups of tea; the rest are thinking.
+@inkwell thinking: {name}, may I ask you something scientific? [worried]What does one write in a {b}twelfth{/b} letter?
+@pip thinking: To the Royal Society of Marine Curiosities?
+@inkwell sad: Marge told you. [neutral]Of course she did. Eleven letters, {name}. Eleven. In nine years.
+@inkwell neutral: The first was a request for affiliation. The second, a description of the lumpsucker. [smug]The third was mostly diagrams.
+@inkwell thinking: The seventh had a pressed strand of kelp in it. The ninth I posted from the end of the pier in a gale, so it would smell of the sea.
+@pip worried: And they replied once?
+@inkwell neutral: They did. [sad]"The Society thanks Mr Inkwell for his interest. Membership is extended to institutions of twenty-five catalogued exhibits or more."
+@inkwell neutral: I had four. [laugh]One was a boot.
+? You've got more than four now -> inkwell_story1_more
+? Write the twelfth. I'll fill the shelves -> inkwell_story1_twelfth
+
+=== inkwell_story1_more
+@inkwell surprised: I have, haven't I. [happy]I keep counting the empty shelves. I should count the full ones.
+-> inkwell_story1_end
+
+=== inkwell_story1_twelfth
+@inkwell happy: Would you? [determined]Then I shall write it tonight. With one arm. Neatly.
+-> inkwell_story1_end
+
+=== inkwell_story1_end
+@inkwell smug: "Dear Society. Mr Inkwell is now {b}Professor{/b} Inkwell, and the shelves are filling. Yours, in curiosity."
+@inkwell happy: Short. [thinking]No diagrams. [laugh]Perhaps one diagram.
+!jingle jingle_story
+!flag inkwell_story1
+!hearts inkwell 10
+-> inkwell_more
+
+# ------------------------------------------------------------------ story 2: the Society writes back
+=== inkwell_story2
+@inkwell surprised: {name}! {name}! Come here, come here. Look. [worried]Don't touch, it's damp. I cried on it a little.
+@narrator neutral: A thick cream envelope. A wax seal with a tiny octopus on it.
+@inkwell happy: "Dear Professor Inkwell." [smug]Professor! They wrote Professor!
+@inkwell neutral: "The Society has read your correspondence with interest." [thinking]All twelve. They've read all twelve. [happy]The diagrams!
+@inkwell neutral: "A member will call upon the Tidewrack Museum. Should it display twenty-five catalogued exhibits, the Society will consider affiliation."
+@inkwell worried: Twenty-five. A member. Calling. Here. [surprised]The drip!
+@pip laugh: We'll fix the drip.
+@inkwell determined: Twenty-five exhibits, {name}. Fish, crabs, treasures. [happy]Each one a letter to the Society, written in {w}things{/w}.
+@inkwell sad: Your gran said I'd fill this boat one day. [happy]I'd like her to be right.
+? How many do we have? -> inkwell_story2_count
+? When are they coming? -> inkwell_story2_when
+
+=== inkwell_story2_count
+@inkwell thinking: A good many. I counted last night, then again this morning, and the number went up.
+@inkwell laugh: Which is unscientific, but welcome.
+-> inkwell_story2_end
+
+=== inkwell_story2_when
+@inkwell worried: It doesn't say. It could be anyone. Any visitor. [surprised]Every gull that walks in could be the Society!
+@inkwell laugh: I shall be charming to all of them. [thinking]I shall be exhausting.
+-> inkwell_story2_end
+
+=== inkwell_story2_end
+@inkwell happy: Now. Off you go. [smug]The sea is full of exhibits that don't know it yet.
+!jingle jingle_story
+!flag inkwell_story2
+!hearts inkwell 10
+-> inkwell_more
+
+# ------------------------------------------------------------------ story 3: the verdict
+=== inkwell_story3
+@inkwell neutral: {name}. Sit. [worried]No — stand. [thinking]Do whatever you did last time, it went well.
+@inkwell thinking: A gull came in on Tuesday. Grey coat. Spectacles. Bought nothing, said nothing, looked at everything for three hours.
+@inkwell surprised: Asked about the drip.
+@inkwell happy: And this morning: this.
+@narrator neutral: Cream envelope. Octopus seal. Inkwell's arms are all trembling, which is a great deal of trembling.
+@inkwell neutral: "Dear Professor Inkwell. Our member reports a collection of twenty-five or more exhibits, well catalogued, charmingly labelled, and housed in a trawler."
+@inkwell laugh: "He wishes to note the drip. He further wishes to note that it did not trouble him." [happy]It didn't trouble him!
+@inkwell neutral: "The Society is pleased to admit the Tidewrack Museum, Saltmoss Harbour, as a Corresponding Museum of the Royal Society of Marine Curiosities."
+@inkwell sad: {pp}"P.S. The lumpsucker in the jam jar was the finest thing he saw all year."
+@pip surprised: The jar! Gran's jar!
+@inkwell sad: Her jar. [happy]Nine years, twelve letters, one jar. [laugh]And one puffin with a dredge.
+? Congratulations, Professor -> inkwell_story3_congrats
+? We did it together -> inkwell_story3_together
+
+=== inkwell_story3_congrats
+@inkwell happy: It says "we", somewhere in the subtext. [smug]I'm very good at subtext.
+-> inkwell_story3_end
+
+=== inkwell_story3_together
+@inkwell surprised: Together. [sad]Yes. [happy]Do you know, that's the first time this museum's been a "we". I like it enormously.
+-> inkwell_story3_end
+
+=== inkwell_story3_end
+@inkwell determined: I'll read it out on Lantern Night. To everyone. Slowly. [laugh]With the diagram.
+!gesture inkwell Bow
+!jingle jingle_story
+!flag inkwell_story3
+!hearts inkwell 10
+-> inkwell_more

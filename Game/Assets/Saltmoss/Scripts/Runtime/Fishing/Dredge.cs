@@ -20,7 +20,22 @@ namespace Saltmoss
             public float age, life;
             public Transform fx;
             public Zone zone;
+            public Site site;
         }
+
+        /// <summary>
+        /// A story find on the seabed (Beyond the Fog): a glimmer that's always there while it's waiting to be found —
+        /// the Marigold's logbook off Skerry, Eider's locket in the lagoon, the crown under the sunken arch.
+        /// </summary>
+        public class Site
+        {
+            public Vector3 pos;
+            public string item;
+            public float depth = 40f;
+            public System.Func<bool> active;
+        }
+
+        public readonly List<Site> sites = new List<Site>();
 
         readonly List<Glimmer> glimmers = new List<Glimmer>();
         float spawnTimer = 3f, pingTimer;
@@ -36,21 +51,38 @@ namespace Saltmoss
             if (boat == null) return;
             bool atSea = boat.Aboard && !boat.Docked && !boat.InHarbour;
             spawnTimer -= Time.deltaTime;
-            int max = GameState.Has("sonar") ? 4 : 3;
+            bool shelby = Crew.Today == "shelby";
+            int max = (GameState.Has("sonar") ? 4 : 3) + (shelby ? 1 : 0);
+            // story sites glimmer whenever the boat is near and they're still waiting
+            if (atSea && ClayClock.SteppedThisFrame)
+                foreach (var site in sites)
+                {
+                    bool want = site.active == null || site.active();
+                    var have = glimmers.Find(x => x.site == site);
+                    if (want && have == null && Vector3.Distance(boat.transform.position, site.pos) < 220f)
+                    {
+                        var sfx = new GameObject("Glimmer").transform;
+                        sfx.position = site.pos;
+                        glimmers.Add(new Glimmer { pos = site.pos, depth = site.depth, life = 1e9f, zone = boat.ZoneAt(site.pos), fx = sfx, site = site });
+                    }
+                    else if (!want && have != null) { if (have.fx) Destroy(have.fx.gameObject); glimmers.Remove(have); }
+                }
             if (atSea && spawnTimer <= 0f && glimmers.Count < max)
             {
-                spawnTimer = Random.Range(10f, 22f) * (GameState.Has("sonar") ? 0.7f : 1f);
+                // Shelby's sharp eyes find twice as many
+                spawnTimer = Random.Range(10f, 22f) * (GameState.Has("sonar") ? 0.7f : 1f) * (shelby ? 0.55f : 1f);
                 // near the wreck, treasure gathers
                 bool nearWreck = Vector3.Distance(boat.transform.position, wreck) < 180f;
                 var c = nearWreck && Random.value < 0.6f ? wreck : boat.transform.position;
                 var pos = c + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(25f, 70f);
-                if (Vector2.Distance(new Vector2(pos.x, pos.z), boat.harbourMouth) > boat.worldRadius - 20f) return;
+                if (!boat.InWorld(pos, 20f)) return;
                 var z = boat.ZoneAt(pos);
-                var g = new Glimmer { pos = pos, depth = z == Zone.Shallows ? Random.Range(8f, 30f) : z == Zone.Kelp ? Random.Range(20f, 60f) : Random.Range(45f, 95f), life = Random.Range(150f, 260f), zone = z };
+                var g = new Glimmer { pos = pos, depth = z == Zone.Shallows ? Random.Range(8f, 30f) : z == Zone.Kelp || z == Zone.Cathedral ? Random.Range(20f, 60f) : Random.Range(45f, 95f), life = Random.Range(150f, 260f), zone = z };
                 var fx = new GameObject("Glimmer").transform;
                 fx.position = pos;
                 g.fx = fx;
                 glimmers.Add(g);
+                if (shelby && Vector3.Distance(pos, boat.transform.position) < 90f) Crew.Bark("glimmer");
             }
             for (int i = glimmers.Count - 1; i >= 0; i--)
             {
@@ -164,7 +196,8 @@ namespace Saltmoss
             bool night = DayCycle.I != null && DayCycle.I.IsNight;
             float luck = GameState.D.restoration * 0.3f + (Vector3.Distance(g.pos, wreck) < 120f ? 1.2f : 0f);
             if (depth < 0.03f) found = null;
-            else if (err < window) found = Catalog.Roll(Kind.Treasure, g.zone, night, 0f, rng, luck + 0.6f);
+            else if (g.site != null && err < window * 2.5f) found = Catalog.Get(g.site.item);   // a story find: near enough is good enough
+            else if (err < window) found = Catalog.Roll(Kind.Treasure, g.zone, night, 0f, rng, luck + 0.6f + (Crew.Today == "shelby" ? 0.5f : 0f));
             else if (err < window * 2.5f) found = rng.NextDouble() < 0.6 ? Catalog.Get("sea_glass") : Catalog.Roll(Kind.Treasure, g.zone, night, 0f, rng, 0f);
             else found = Catalog.Roll(Kind.Junk, g.zone, night, 0f, rng);
             // the first dredge always brings up something nice for the museum

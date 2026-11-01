@@ -63,6 +63,7 @@ namespace Saltmoss
                 float size = go.GetComponent<ClayModel>()?.VisualBounds().size.magnitude ?? 0.5f;
                 float max = treasure ? 0.7f : 0.9f;
                 if (size > max) go.transform.localScale = Vector3.one * (max / size);
+                else if (size > 0.01f && size < max * 0.3f) go.transform.localScale = Vector3.one * Mathf.Min(3f, max * 0.3f / size);   // a locket shouldn't vanish in its case
                 shown[id] = go;
             }
         }

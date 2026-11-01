@@ -48,9 +48,14 @@ namespace Saltmoss
             if (boat == null || SeaState.I == null) return;
             bool active = boat.Aboard && !boat.Docked;
             spawnTimer -= Time.deltaTime;
-            if (active && spawnTimer <= 0f && shadows.Count < 5)
+            // after dark the shadows are hard to see — unless the Deck Lights bring them up to the boat
+            bool night = DayCycle.I != null && DayCycle.I.IsNight;
+            bool lit = GameState.Has("lights");
+            int cap = night ? (lit ? 7 : 2) : 5;
+            if (Crew.Today == "shelby") cap += 1;   // Shelby spots shadows nobody else would
+            if (active && spawnTimer <= 0f && shadows.Count < cap)
             {
-                spawnTimer = Random.Range(4f, 9f);
+                spawnTimer = night && !lit ? Random.Range(9f, 16f) : night ? Random.Range(3f, 6f) : Random.Range(4f, 9f);
                 Spawn(boat);
             }
             for (int i = shadows.Count - 1; i >= 0; i--)
@@ -74,7 +79,8 @@ namespace Saltmoss
 
         void Spawn(BoatController boat)
         {
-            bool night = DayCycle.I != null && DayCycle.I.IsNight;
+            // night-only fish (ratfish, anglerfish) come up only to the Deck Lights
+            bool night = DayCycle.I != null && DayCycle.I.IsNight && GameState.Has("lights");
             float storm = GameState.D.weather >= (int)Weather.Squalls ? 1f : 0f;
             var zone = boat.ZoneAt(boat.transform.position);
             var def = Catalog.Roll(Kind.Fish, zone, night, storm, rng, GameState.D.restoration * 0.25f);

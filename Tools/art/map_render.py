@@ -37,7 +37,10 @@ MODELS = os.path.join(ROOT, "Game/Assets/Saltmoss/Models")
 RECTS = {
     "town": ((-160.0, -64.0, 160.0, 96.0), 2048),            # 2048 x 1024 px: power-of-two sides, or Unity won't
     "sea": ((-960.0, -105.0, 960.0, 855.0), 2048),           # block-compress them once they have mipmaps
+    "far": ((-1100.0, 600.0, 1100.0, 1700.0), 2048),         # Gran's chart: past the fog bank (Beyond the Fog)
 }
+# the far places (Expedition.cs Places): centre and lane order
+FAR_PLACES = (("skerry", -760.0, 1040.0), ("cathedral", 60.0, 1420.0), ("ice", 820.0, 1260.0))
 MOUTH = (0.0, 75.0)
 ZONES = (160.0, 380.0)          # Shallows | Kelp Reach | Grey Deep (BoatController.ZoneAt)
 WORLD_R = 780.0                 # BoatController.worldRadius
@@ -395,9 +398,93 @@ def sea_map():
     return im
 
 
+def far_map():
+    """Gran's chart of the waters past the fog: the edge of home waters at the bottom, fog everywhere else, and her
+    three places inked in with an X each. The lanes are drawn live by MapUI as they open."""
+    rect, w = RECTS["far"]
+    ch = Chart(rect, w)
+    H = heights(ch, 4)
+    im, _ = base_layers(ch, H, 25.0, 503)
+    X, Z = ch.grid(1)
+    r = np.hypot(X - MOUTH[0], Z - MOUTH[1])
+    sea = H <= 0.02
+    a = np.asarray(im).astype(np.float32) / 255
+    a = np.where(sea[..., None], a * np.array([0.8, 0.85, 0.92]), a)     # all of it deep, cold water
+    fog = smoothstep(WORLD_R - 30, WORLD_R + 40, r) * sea
+    for name, cx, cz in FAR_PLACES:                                        # clear water round each place
+        fog = fog * smoothstep(150.0, 230.0, np.hypot(X - cx, Z - cz))
+    hatch = ((np.mgrid[0:ch.H, 0:ch.W][0] + np.mgrid[0:ch.H, 0:ch.W][1]) % 14 < 2).astype(np.float32)
+    a = a * (1 - fog[..., None] * 0.42) + np.array([0.93, 0.93, 0.9]) * fog[..., None] * 0.42
+    a = a * (1 - fog * hatch * 0.14)[..., None]
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    dr = ImageDraw.Draw(im, "RGBA")
+    m = ch.ppm
+    rng = np.random.default_rng(11)
+
+    def blob(cx, cz, rx, rz, fill, outline=(84, 64, 48, 255), wobble=0.18, n=40, rot=0.0):
+        pts = []
+        for i in range(n):
+            t = 2 * np.pi * i / n
+            k = 1 + wobble * (rng.random() - 0.5)
+            x = cx + rx * k * np.cos(t) * np.cos(rot) - rz * k * np.sin(t) * np.sin(rot)
+            z = cz + rx * k * np.cos(t) * np.sin(rot) + rz * k * np.sin(t) * np.cos(rot)
+            pts.append(tuple(float(v) for v in ch.px(x, z)))
+        dr.polygon(pts, fill=fill, outline=outline, width=3)
+
+    # Skerry Point: a rocky islet, the jetty, the lighthouse
+    sx, sz = FAR_PLACES[0][1:]
+    blob(sx, sz, 38, 28, (150, 140, 120, 255))
+    blob(sx + 6, sz + 4, 18, 12, (128, 120, 104, 255), wobble=0.3)
+    jx, jz = ch.px([sx - 4, sx - 4], [sz - 26, sz - 46])
+    dr.line([(jx[0], jz[0]), (jx[1], jz[1])], fill=(120, 92, 60, 255), width=5)
+    lx, lz = ch.px(sx + 8, sz + 6)
+    dr.ellipse([lx - 9, lz - 9, lx + 9, lz + 9], fill=(245, 240, 228, 255), outline=(84, 64, 48, 255), width=2)
+    dr.ellipse([lx - 4, lz - 4, lx + 4, lz + 4], fill=(196, 64, 50, 255))
+    # the Kelp Cathedral: three arches in a ring, kelp, the calm lagoon and Eider's houseboat
+    cx, cz = FAR_PLACES[1][1:]
+    blob(cx, cz, 34, 34, (178, 206, 196, 255), outline=(84, 64, 48, 120), wobble=0.05)
+    for k in range(3):
+        t = k * 2 * np.pi / 3 + 0.4
+        blob(cx + 40 * np.cos(t), cz + 40 * np.sin(t), 13, 7, (70, 62, 58, 255), rot=t + np.pi / 2, wobble=0.25)
+    for _ in range(140):
+        t, rr = rng.uniform(0, 2 * np.pi), rng.uniform(42, 95)
+        px, py = ch.px(cx + rr * np.cos(t), cz + rr * np.sin(t))
+        dr.line([(px, py + 5), (px - 2, py - 1), (px + 1, py - 6)], fill=(80, 112, 60, 190), width=2)
+    hx, hz = ch.px(cx + 8, cz - 6)
+    dr.rectangle([hx - 8, hz - 4, hx + 8, hz + 4], fill=(150, 98, 60, 255), outline=(84, 64, 48, 255))
+    # the Ice Shelf: a long white cliff with a ragged sea edge, Gran's hut on the floe
+    ix, iz = FAR_PLACES[2][1:]
+    pts = []
+    for i in range(31):
+        x = ix - 70 + i * (140 / 30)
+        pts.append(tuple(float(v) for v in ch.px(x, iz + 30 + rng.uniform(-5, 5))))
+    pts += [tuple(float(v) for v in ch.px(ix + 90, iz + 140)), tuple(float(v) for v in ch.px(ix - 90, iz + 140))]
+    dr.polygon(pts, fill=(236, 242, 246, 255), outline=(110, 130, 150, 255), width=3)
+    blob(ix, iz + 18, 40, 10, (214, 228, 238, 255), outline=(110, 130, 150, 200), wobble=0.3)
+    kx, kz = ch.px(ix - 12, iz + 20)
+    dr.rectangle([kx - 6, kz - 5, kx + 6, kz + 5], fill=(120, 84, 56, 255), outline=(84, 64, 48, 255))
+    # Gran's X on each, in red ink
+    for name, x, z in FAR_PLACES:
+        px, py = ch.px(x + 55, z - 40)
+        s = 16
+        dr.line([(px - s, py - s), (px + s, py + s)], fill=(178, 52, 40, 230), width=6)
+        dr.line([(px - s, py + s), (px + s, py - s)], fill=(178, 52, 40, 230), width=6)
+    rings = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rings, "RGBA")
+    dashed_circle(rd, ch, MOUTH[0], MOUTH[1], WORLD_R, (110, 110, 110, 170), 4)
+    im = Image.alpha_composite(im.convert("RGBA"), rings).convert("RGB")
+    dr = ImageDraw.Draw(im, "RGBA")
+    compass(dr, ch.W - 130, 130, 85)
+    im = edges(im, 502)
+    return im
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, fn in (("map_town", town_map), ("map_sea", sea_map)):
+    only = set(sys.argv[1:])
+    for name, fn in (("map_town", town_map), ("map_sea", sea_map), ("map_far", far_map)):
+        if only and name not in only:
+            continue
         im = fn()
         p = os.path.join(OUT, name + ".png")
         im.save(p, optimize=True)

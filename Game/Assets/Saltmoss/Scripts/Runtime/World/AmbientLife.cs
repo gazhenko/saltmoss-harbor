@@ -57,8 +57,11 @@ namespace Saltmoss
             {
                 smokeTimer = 0.35f;
                 var c = chimneys[Random.Range(0, chimneys.Count)];
-                if (Camera.main != null && Vector3.Distance(Camera.main.transform.position, c.position) < 140f)
-                    CottonPuff.Emit(c.position, new Color(0.8f, 0.78f, 0.76f), 0.35f, new Vector3(0f, 0.6f, 0f), 3.2f);
+                // the smokehouse only gets going again once the lighthouse is lit (and then it really goes)
+                bool smokehouse = c.parent != null && c.GetComponentInParent<ClayModel>().name.Contains("smokehouse");
+                if (smokehouse && D.restoration < 3) c = null;
+                if (c != null && Camera.main != null && Vector3.Distance(Camera.main.transform.position, c.position) < 140f)
+                    CottonPuff.Emit(c.position, new Color(0.8f, 0.78f, 0.76f), smokehouse ? 0.55f : 0.35f, new Vector3(0f, 0.6f, 0f), smokehouse ? 4.2f : 3.2f);
             }
             var cam = Camera.main;
             if (cam == null) return;

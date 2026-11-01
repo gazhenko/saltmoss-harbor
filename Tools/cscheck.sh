@@ -4,7 +4,7 @@
 #   Tools/cscheck.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-HOST="${SM_HOST:-kiki-unity}"
+HOST="${UNITY_HOST:-${SM_HOST:-kiki-unity}}"
 RDIR="Projects/saltmoss-harbor/Game"
 CDIR="Projects/saltmoss-cscheck"
 ssh "$HOST" "mkdir -p $CDIR"
@@ -18,6 +18,8 @@ ED=\$(ls -t Library/Bee/artifacts/*/Assembly-CSharp-Editor.rsp | head -1)
 C=\$HOME/$CDIR
 grep -v -E '\.cs"?$|^-out:|^-refout:|^-warnaserror|^-nowarn' "\$RT" > \$C/rt.rsp
 echo "-out:\$C/rt.dll" >> \$C/rt.rsp
+# modules the project gained since the last editor compile (navigation for Schedules)
+grep -q AIModule \$C/rt.rsp || echo "-r:\"\$U/Managed/UnityEngine/UnityEngine.AIModule.dll\"" >> \$C/rt.rsp
 echo "-nowarn:0414,0649,0169,0219,0168,0618" >> \$C/rt.rsp
 find \$C/Scripts/Runtime -name '*.cs' | sed 's/.*/"&"/' >> \$C/rt.rsp
 grep -v -E '\.cs"?$|^-out:|^-refout:|Assembly-CSharp\.(ref\.)?dll|^-warnaserror|^-nowarn' "\$ED" > \$C/ed.rsp

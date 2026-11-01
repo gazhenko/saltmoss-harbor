@@ -28,9 +28,10 @@ namespace Saltmoss
                 act = () => pots.Haul(boat, pot);
             }
             else if (dredge != null && dredge.CanDredge(boat)) { interact = "Lower the dredge"; act = () => dredge.Lower(boat); }
-            else if (boat.LeftBerth && Vector3.Distance(pos, boat.berthPos) < 12f && spd < 3f) { interact = "Tie up at the berth"; act = boat.TieUp; }
+            else if (boat.LeftBerth && Vector3.Distance(pos, boat.berthPos) < 12f && spd < 3f) { interact = "Tie up at " + boat.BerthName; act = boat.TieUp; }
+            else if (Rival.I != null && Rival.I.CanHook(boat)) { interact = "Throw Captain Tern a tow line"; act = Rival.I.Hook; }
             else if (ice != null && ice.CanChip(boat)) { interact = "Knock off the ice"; act = () => ice.Chip(boat); }
-            else if (pots != null && pots.CanDrop(boat)) { interact = $"Drop a crab pot ({CrabPots.OnDeck} aboard)"; act = () => pots.Drop(boat); }
+            else if (pots != null && pots.CanDrop(boat)) { interact = CrabPots.NextDropSize > 1 ? $"Shoot a string of {CrabPots.NextDropSize} pots ({CrabPots.OnDeck} aboard)" : $"Drop a crab pot ({CrabPots.OnDeck} aboard)"; act = () => pots.Drop(boat); }
             else if (pot != null) interact = "Slow down to haul";
 
             bool canCast = RodFishing.I != null && RodFishing.I.CanCast(boat) && !boat.InHarbour;

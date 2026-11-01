@@ -723,6 +723,102 @@
    "tag": "lighthouse"
   },
   {
+   "model": "town/season_board",
+   "pos": [
+    15.6,
+    1.72,
+    -13.4
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "season_board"
+  },
+  {
+   "model": "town/paper_lantern_string",
+   "pos": [
+    0.0,
+    4.4,
+    5.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "collide": "none",
+   "tag": "festival"
+  },
+  {
+   "model": "town/paper_lantern_string",
+   "pos": [
+    0.0,
+    4.4,
+    13.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "collide": "none",
+   "tag": "festival"
+  },
+  {
+   "model": "town/paper_lantern_string",
+   "pos": [
+    0.0,
+    4.4,
+    21.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "collide": "none",
+   "tag": "festival"
+  },
+  {
+   "model": "town/paper_lantern_string",
+   "pos": [
+    0.0,
+    4.4,
+    29.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "collide": "none",
+   "tag": "festival"
+  },
+  {
+   "model": "town/paper_lantern_string",
+   "pos": [
+    0.0,
+    4.7,
+    35.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "collide": "none",
+   "tag": "festival"
+  },
+  {
+   "model": "town/chowder_stall",
+   "pos": [
+    2.9,
+    1.8,
+    14.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "festival"
+  },
+  {
+   "model": "town/porch_shelf",
+   "pos": [
+    20.0,
+    1.8,
+    6.3
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "porch_shelf"
+  },
+  {
    "model": "town/lantern_post",
    "pos": [
     0.95,
@@ -2161,6 +2257,66 @@
    "scale": 1.0,
    "collide": "box",
    "tag": "boat_moored"
+  },
+  {
+   "model": "town/rowboat",
+   "pos": [
+    -14.0,
+    -0.18,
+    22.0
+   ],
+   "yaw": 20.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "boat_moored tier3"
+  },
+  {
+   "model": "town/rowboat_red",
+   "pos": [
+    -17.5,
+    -0.18,
+    33.0
+   ],
+   "yaw": -12.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "boat_moored tier3"
+  },
+  {
+   "model": "town/rowboat",
+   "pos": [
+    22.5,
+    -0.18,
+    31.0
+   ],
+   "yaw": 165.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "boat_moored tier3"
+  },
+  {
+   "model": "town/rowboat_red",
+   "pos": [
+    27.0,
+    -0.18,
+    19.5
+   ],
+   "yaw": 200.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "boat_moored tier3"
+  },
+  {
+   "model": "town/rowboat",
+   "pos": [
+    -27.0,
+    -0.18,
+    38.0
+   ],
+   "yaw": 35.0,
+   "scale": 1.0,
+   "collide": "box",
+   "tag": "boat_moored tier3"
   },
   {
    "model": "town/rowboat_beached",
@@ -6506,6 +6662,318 @@
    ],
    "radius": 6.0
   },
+  "walter_evening": {
+   "pos": [
+    1.7,
+    1.8,
+    36.9
+   ],
+   "yaw": 15.0
+  },
+  "nell_evening": {
+   "pos": [
+    64.0,
+    2.479,
+    33.0
+   ],
+   "yaw": -40.0
+  },
+  "marge_evening": {
+   "pos": [
+    -2.4,
+    1.8,
+    2.9
+   ],
+   "yaw": -100.0
+  },
+  "inkwell_evening": {
+   "pos": [
+    -37.5,
+    0.752,
+    14.2
+   ],
+   "yaw": 20.0
+  },
+  "home_walter": {
+   "pos": [
+    9.0,
+    1.8,
+    -8.4
+   ],
+   "yaw": 0.0
+  },
+  "home_nell": {
+   "pos": [
+    -5.6,
+    3.789,
+    -20.6
+   ],
+   "yaw": 188.0
+  },
+  "home_marge": {
+   "pos": [
+    -17.0,
+    1.72,
+    -11.7
+   ],
+   "yaw": 180.0
+  },
+  "home_inkwell": {
+   "pos": [
+    -29.47,
+    1.089,
+    3.494
+   ],
+   "yaw": 335.0
+  },
+  "home_tern": {
+   "pos": [
+    -0.85,
+    1.8,
+    24.0
+   ],
+   "yaw": -90.0
+  },
+  "shelby_roam_1": {
+   "pos": [
+    -1.5,
+    1.72,
+    -12.6
+   ],
+   "yaw": 120.0
+  },
+  "shelby_roam_2": {
+   "pos": [
+    0.0,
+    1.8,
+    19.5
+   ],
+   "yaw": 0.0
+  },
+  "shelby_roam_3": {
+   "pos": [
+    17.6,
+    1.8,
+    -10.3
+   ],
+   "yaw": -90.0
+  },
+  "belle_berth": {
+   "pos": [
+    -4.8,
+    0.0,
+    24.0
+   ],
+   "yaw": 0.0
+  },
+  "season_board_stand": {
+   "pos": [
+    15.6,
+    1.72,
+    -11.9
+   ],
+   "yaw": 180.0
+  },
+  "tern_post": {
+   "pos": [
+    13.7,
+    1.72,
+    -12.7
+   ],
+   "yaw": 60.0
+  },
+  "crew_wait": {
+   "pos": [
+    5.0,
+    0.5,
+    23.4
+   ],
+   "yaw": 90.0
+  },
+  "fry_0": {
+   "pos": [
+    -1.9,
+    1.8,
+    35.3
+   ],
+   "yaw": 120.0
+  },
+  "fry_1": {
+   "pos": [
+    -0.6,
+    1.8,
+    36.5
+   ],
+   "yaw": 170.0
+  },
+  "fry_2": {
+   "pos": [
+    0.9,
+    1.8,
+    36.5
+   ],
+   "yaw": 190.0
+  },
+  "fry_3": {
+   "pos": [
+    2.0,
+    1.8,
+    35.3
+   ],
+   "yaw": 240.0
+  },
+  "fry_4": {
+   "pos": [
+    -1.5,
+    1.8,
+    33.6
+   ],
+   "yaw": 60.0
+  },
+  "fry_5": {
+   "pos": [
+    1.6,
+    1.8,
+    33.6
+   ],
+   "yaw": 300.0
+  },
+  "festival_0": {
+   "pos": [
+    -2.6,
+    1.8,
+    36.1
+   ],
+   "yaw": 0.0
+  },
+  "festival_1": {
+   "pos": [
+    -1.5,
+    1.8,
+    36.7
+   ],
+   "yaw": 0.0
+  },
+  "festival_2": {
+   "pos": [
+    -0.4,
+    1.8,
+    36.7
+   ],
+   "yaw": 0.0
+  },
+  "festival_3": {
+   "pos": [
+    0.7,
+    1.8,
+    36.7
+   ],
+   "yaw": 0.0
+  },
+  "festival_4": {
+   "pos": [
+    1.8,
+    1.8,
+    36.7
+   ],
+   "yaw": 0.0
+  },
+  "festival_5": {
+   "pos": [
+    2.9,
+    1.8,
+    36.1
+   ],
+   "yaw": 0.0
+  },
+  "lantern_launch": {
+   "pos": [
+    0.0,
+    1.8,
+    38.6
+   ],
+   "yaw": 0.0
+  },
+  "twins_stand": {
+   "pos": [
+    1.4,
+    1.8,
+    14.6
+   ],
+   "yaw": 90.0
+  },
+  "beach_spots": [
+   [
+    -25.64,
+    0.889,
+    2.95
+   ],
+   [
+    -48.89,
+    1.542,
+    14.23
+   ],
+   [
+    -23.58,
+    1.038,
+    11.3
+   ],
+   [
+    -41.5,
+    1.214,
+    5.25
+   ],
+   [
+    -38.71,
+    1.56,
+    -1.5
+   ],
+   [
+    -31.24,
+    0.503,
+    14.56
+   ],
+   [
+    -43.52,
+    0.317,
+    19.04
+   ],
+   [
+    -36.83,
+    0.571,
+    14.8
+   ],
+   [
+    -22.45,
+    0.442,
+    5.29
+   ],
+   [
+    -28.61,
+    1.173,
+    0.82
+   ],
+   [
+    -42.59,
+    1.218,
+    8.62
+   ],
+   [
+    -25.14,
+    0.364,
+    16.64
+   ],
+   [
+    -40.27,
+    1.297,
+    11.27
+   ],
+   [
+    -44.0,
+    1.109,
+    15.44
+   ]
+  ],
   "bench_spots": [
    [
     3.5,
@@ -6728,6 +7196,11 @@
     68.8,
     14.612,
     38.872
+   ],
+   [
+    16.94,
+    3.403,
+    -13.36
    ],
    [
     0.49,

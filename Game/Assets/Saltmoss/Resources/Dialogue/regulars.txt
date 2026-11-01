@@ -1,0 +1,227 @@
+# The twelve named regulars (spec §2 / §4.3). Barks: each @line is one possible bubble, ≤60 characters, picked at random.
+# Speakers are the species voices (gull / crab / seal). Thank-you letters are narrator lines (the letter text, signed).
+
+# ------------------------------------------------------------------ Mr Bramble (seal, bowler) — formal, punctual, halibut
+=== bark_regular_bramble_hello
+@seal neutral: Good day. One halibut, as is customary on a Friday.
+@seal neutral: Punctual as ever, I see. The halibut, if you please.
+@seal smug: Mr Bramble. Halibut. Thank you.
+
+=== bark_regular_bramble_thanks
+@seal happy: Exemplary. Same time next Friday.
+@seal happy: A fine fish. My compliments to the sea.
+@seal neutral: Most satisfactory. Good day to you.
+
+=== bark_regular_bramble_shrug
+@seal thinking: No halibut? Then I shall return on Friday.
+@seal neutral: Hm. One does not improvise. Good day.
+
+=== letter_regular_bramble
+@narrator neutral: "Dear Proprietor; your halibut has restored order to my Fridays. Please accept this small token from a grateful seal."
+@narrator neutral: "Yours punctually, Mr Bramble."
+
+# ------------------------------------------------------------------ Kitty Kittiwake (gull, beanie) — breathless, always late, herring
+=== bark_regular_kitty_hello
+@gull surprised: Herring! Quick! I'm late for a thing!
+@gull worried: Oh gosh — herring, please, I'm SO late!
+@gull happy: Hi hi hi! Herring! Sorry! Rushing!
+
+=== bark_regular_kitty_thanks
+@gull happy: You're a lifesaver! Bye! Late! Bye!
+@gull laugh: Perfect! Oh — I was meant to be there ages ago!
+@gull surprised: Thank you thank you — the thing! I forgot the thing!
+
+=== bark_regular_kitty_shrug
+@gull worried: No herring?! I'll— no, no time, bye!
+@gull sad: Oh no. Oh no. Never mind! Late!
+
+=== letter_regular_kitty
+@narrator neutral: "Dear Pip, sorry this is late, everything I do is late, but your herring is the one thing I'm never late for! Love, Kitty K."
+@narrator neutral: "P.S. Sorry! P.P.S. Gift enclosed! P.P.P.S. LATE!"
+
+# ------------------------------------------------------------------ Old Pinch (crab, flatcap) — grumbling, secretly fond, dungeness
+=== bark_regular_pinch_hello
+@crab angry: Dungeness. Don't make a fuss about it.
+@crab neutral: Hmph. The usual. If you must.
+@crab smug: You again. Fine. Dungeness.
+
+=== bark_regular_pinch_thanks
+@crab neutral: …Adequate. See you tomorrow. Don't be late.
+@crab smug: Hmph. That'll do. That'll do nicely, actually.
+@crab happy: Not bad, puffin. Don't let it go to your head.
+
+=== bark_regular_pinch_shrug
+@crab angry: No Dungeness. Typical. I'll be back, mind.
+@crab neutral: Hmph. Nothing. Fine. I wasn't hungry.
+
+=== letter_regular_pinch
+@narrator neutral: "Puffin. Your crab is adequate. More than adequate. Don't tell anyone I said so. Here's a thing I had lying about. Pinch."
+
+# ------------------------------------------------------------------ Dot & Dash (two crabs, bowtie) — "we", mackerel
+=== bark_regular_dot_hello
+@crab happy: We'd like a mackerel! Just the one. We share.
+@crab happy: Hello! Mackerel, please. It's our turn for the hat.
+@crab neutral: Two of us, one order. Mackerel, please!
+
+=== bark_regular_dot_thanks
+@crab laugh: We love it! Both of us! Equally!
+@crab happy: Thank you! We'll split it right down the middle.
+@crab happy: Perfect! We'll take turns carrying it!
+
+=== bark_regular_dot_shrug
+@crab sad: No mackerel? We'll wait. We're good at waiting.
+@crab neutral: Aw. We'll come back. Both of us. Obviously.
+
+=== letter_regular_dot
+@narrator neutral: "Dear Pip, we both wanted to write, so we took turns with the pen. Thank you for the mackerel, which we shared, as we share everything."
+@narrator neutral: "Except the hat, which is Dot's on Tuesdays. Love, Dot & Dash."
+
+# ------------------------------------------------------------------ Marlowe (gull, sou'wester) — retired fisherman, tall tales, cod
+=== bark_regular_marlowe_hello
+@gull smug: Cod, lad. I once caught one the size of this pier.
+@gull thinking: A cod. Reminds me of the gale of '71. Long story.
+@gull neutral: Cod, please. I taught your gran that knot, you know.
+
+=== bark_regular_marlowe_thanks
+@gull happy: Fine cod. Not as fine as mine in '71, but fine.
+@gull happy: Ah, that takes me back. Thank you, young'un.
+@gull smug: Grand. I'll tell you about the squid some time.
+
+=== bark_regular_marlowe_shrug
+@gull sad: No cod? In MY day the sea was made of cod.
+@gull thinking: Nothing? Hm. The '71 gale cleared the cod too.
+
+=== letter_regular_marlowe
+@narrator neutral: "Young Pip. Your cod is nearly as good as the one I caught in '71, which was bigger than a boat, and I'll not be argued with."
+@narrator neutral: "Something from my sea chest for you. Ask me about the squid. Marlowe."
+
+# ------------------------------------------------------------------ Sorrel (seal, scarf) — poet, slightly dramatic, salmon
+=== bark_regular_sorrel_hello
+@seal happy: Salmon! Pink as a sunset, swift as regret.
+@seal thinking: I seek a salmon, silver-sided, for my muse.
+@seal determined: One salmon. My heart demands it. Also lunch.
+
+=== bark_regular_sorrel_thanks
+@seal laugh: O fish of fire! I shall write an ode. Two odes.
+@seal happy: Sublime. The tide weeps with gratitude. As do I.
+@seal happy: You feed both body and sonnet. Farewell!
+
+=== bark_regular_sorrel_shrug
+@seal sad: No salmon… the muse falls silent. Tragic. Bye.
+@seal worried: Alas! Alack! I shall return, hungrier and sadder.
+
+=== letter_regular_sorrel
+@narrator neutral: "To the Puffin of the Pier: O keeper of the silver tide, your salmon sang upon my plate; enclosed, a trifle, from a heart made full."
+@narrator neutral: "Yours in verse and gratitude, Sorrel."
+
+# ------------------------------------------------------------------ Gilly (gull, bowler) — child, saving pocket money, smelt
+=== bark_regular_gilly_hello
+@gull happy: Hi! One smelt, please. I've got exact change!
+@gull determined: A smelt! I counted my pennies three times!
+@gull happy: Smelt please! It's the one I can afford!
+
+=== bark_regular_gilly_thanks
+@gull laugh: Thank you! I'm saving the rest for a boat!
+@gull happy: Yay! It smells like cucumber! That's my favourite!
+@gull happy: Best smelt ever! I'm going to tell my mum!
+
+=== bark_regular_gilly_shrug
+@gull sad: No smelt? Okay. I'll save up a bit more.
+@gull worried: Aww. Maybe tomorrow. I'll bring more pennies.
+
+=== letter_regular_gilly
+@narrator neutral: "Dear Pip, thank you for the smelts. I made this for you, it's a drawing of your boat, I'm still saving for mine. From Gilly (age 7)."
+
+# ------------------------------------------------------------------ Hob (seal, flatcap) — lighthouse fan, rockfish
+=== bark_regular_hob_hello
+@seal happy: Rockfish, please. Is the light on yet? Any news?
+@seal neutral: One rockfish. I came to see the lighthouse, really.
+@seal thinking: Rockfish. And — is it true the lamp still turns?
+
+=== bark_regular_hob_thanks
+@seal happy: Lovely. I'll eat it watching the lighthouse.
+@seal happy: Thanks! I've waited years to see that light again.
+@seal neutral: Grand. I'll be on the headland if you need me.
+
+=== bark_regular_hob_shrug
+@seal sad: No rockfish? I'll go and look at the lighthouse.
+@seal neutral: Ah well. The light's worth the trip anyway.
+
+=== letter_regular_hob
+@narrator neutral: "Dear Pip, thank you for the rockfish, and for the harbour. I've waited a long time to see a light in that tower again."
+@narrator neutral: "Something small for your shelf. Keep her shining. Hob."
+
+# ------------------------------------------------------------------ Lady Perpetua (crab, bowler) — grand, tips enormously, red king
+=== bark_regular_perpetua_hello
+@crab smug: Red king crab. The finest you have. Spare no expense.
+@crab neutral: Lady Perpetua. A red king, naturally.
+@crab happy: One red king. Only the best, as ever.
+
+=== bark_regular_perpetua_thanks
+@crab happy: Magnificent. Keep the change. All of it.
+@crab laugh: Exquisite! I shall tell everyone who matters.
+@crab smug: Divine. The tip is large. I am generous.
+
+=== bark_regular_perpetua_shrug
+@crab thinking: No red king? How very… rustic. I shall return.
+@crab neutral: Nothing fit for a lady? Well. Tomorrow, perhaps.
+
+=== letter_regular_perpetua
+@narrator neutral: "My dear Pip. Your red king is the only crab on this coast fit for my table, and I have had them all. A small gift; do not refuse it."
+@narrator neutral: "Lady Perpetua."
+
+# ------------------------------------------------------------------ Skerrit (gull, beanie) — gossip, Marge's best customer, lingcod
+=== bark_regular_skerrit_hello
+@gull surprised: Lingcod! And have you HEARD about Walter's cap?
+@gull happy: A lingcod, and the latest news, if you please.
+@gull smug: Lingcod. Marge says you're doing very well. Very.
+
+=== bark_regular_skerrit_thanks
+@gull happy: Lovely! I'll tell Marge. I tell Marge everything.
+@gull laugh: Ta! Did you know the Professor cried on a letter?
+@gull smug: Perfect! Wait till the pier hears about this.
+
+=== bark_regular_skerrit_shrug
+@gull thinking: No lingcod? That's news. I'll pass it on.
+@gull neutral: Nothing? Marge will want to know. Not to gossip.
+
+=== letter_regular_skerrit
+@narrator neutral: "Dear Pip, everyone's talking about your lingcod. Well, I am. To everyone. Here's a little something; don't tell Marge, I want to tell her myself."
+@narrator neutral: "Skerrit."
+
+# ------------------------------------------------------------------ Barnaby (seal, sou'wester) — huge, gentle, shy, snow crab
+=== bark_regular_barnaby_hello
+@seal worried: Um. Snow crab, please. If that's okay.
+@seal worried: H-hello. One snow crab. Sorry. Thank you.
+@seal neutral: Snow crab… please. I'll just wait here.
+
+=== bark_regular_barnaby_thanks
+@seal happy: Oh. Thank you. That's — thank you. Bye.
+@seal happy: It's lovely. Um. You're very kind. Sorry.
+@seal neutral: Thanks. I'll… go now. Sorry. Thank you.
+
+=== bark_regular_barnaby_shrug
+@seal sad: Oh. No snow crab. That's okay. Sorry.
+@seal worried: It's fine. I'll come back. Sorry for bothering.
+
+=== letter_regular_barnaby
+@narrator neutral: "Dear Pip. Thank you for the snow crab. And for not minding that I'm big. I made you this. It's not very good. Sorry. Barnaby."
+
+# ------------------------------------------------------------------ Quill (crab, flatcap) — food critic, writes reviews, sablefish
+=== bark_regular_quill_hello
+@crab smug: Sablefish. I shall be reviewing this experience.
+@crab neutral: One sablefish. Note the presentation, please.
+@crab thinking: Sablefish. Impress me. Four stars is my ceiling.
+
+=== bark_regular_quill_thanks
+@crab surprised: Buttery. Velvety. Four and a half stars. Unheard of.
+@crab happy: A triumph. I shall write "triumph". In italics.
+@crab smug: Exceptional. The review will be glowing. Mostly.
+
+=== bark_regular_quill_shrug
+@crab angry: No sablefish? One star for availability.
+@crab thinking: Nothing? I'll write "promising but sparse".
+
+=== letter_regular_quill
+@narrator neutral: "THE SALTY PUFFIN, Saltmoss Harbour. Sablefish: buttery, honest, served by a puffin who means it. Four and a half stars. A gift enclosed, which I never do."
+@narrator neutral: "Quill, Critic."

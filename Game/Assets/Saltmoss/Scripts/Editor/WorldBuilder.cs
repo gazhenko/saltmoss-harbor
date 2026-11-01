@@ -72,7 +72,8 @@ namespace Saltmoss.EditorTools
             var town = new GameObject("Town").transform;
             town.SetParent(world);
             var restoration = new GameObject("Restoration").AddComponent<Restoration>();
-            GameObject shopGo = null, museumGo = null, lighthouseGo = null, boardGo = null;
+            GameObject shopGo = null, museumGo = null, lighthouseGo = null, boardGo = null, shelfGo = null, seasonBoardGo = null;
+            var festivalGos = new List<GameObject>();
             foreach (var inst in layout.instances)
             {
                 var go = SceneKit.Place(inst.model, V(inst.pos), inst.yaw, town, inst.scale <= 0 ? 1f : inst.scale);
@@ -83,11 +84,14 @@ namespace Saltmoss.EditorTools
                 if (tag == "museum") museumGo = go;
                 if (tag == "lighthouse") lighthouseGo = go;
                 if (tag == "office") boardGo = go;
+                if (tag == "festival") festivalGos.Add(go);
+                if (tag == "porch_shelf") shelfGo = go;
+                if (tag == "season_board") seasonBoardGo = go;
                 if (tag.Contains("tier1")) restoration.tier1.Add(go);
                 if (tag.Contains("tier2")) restoration.tier2.Add(go);
                 if (tag.Contains("tier3")) restoration.tier3.Add(go);
                 if (tag.Contains("shabby")) restoration.shabby.Add(go);
-                if (!tag.Contains("tier") && !tag.Contains("shabby")) Static(go);
+                if (!tag.Contains("tier") && !tag.Contains("shabby") && tag != "festival") Static(go);
             }
 
             // ---------------------------------------------------------------- painted signs
@@ -99,7 +103,16 @@ namespace Saltmoss.EditorTools
                     Sign(sign, m.name.Contains("fish_shop") ? "The Salty Puffin" : m.name.Contains("post") ? "Post Office" : m.name.Contains("museum") ? "Tidewrack Museum" : "",
                         ui != null ? ui.display : null, new Color(0.97f, 0.93f, 0.82f), 1.6f);
                 var board = m.Socket("board_text");
-                if (board != null)
+                if (board != null && m.gameObject == seasonBoardGo)
+                {
+                    // the King Crab Season tallies, in chalk
+                    var t = Sign(board, "CRAB SEASON", ui != null ? ui.body : null, new Color(0.93f, 0.93f, 0.9f), 1.1f);
+                    t.alignment = TMPro.TextAlignmentOptions.Center;
+                    t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+                    t.rectTransform.sizeDelta = new Vector2(1.45f, 0.95f);
+                    board.gameObject.AddComponent<SeasonBoard>().text = t;
+                }
+                else if (board != null)
                 {
                     var t = Sign(board, "FORECAST", ui != null ? ui.body : null, new Color(0.93f, 0.93f, 0.9f), 0.9f);
                     // inside the chalk slate (1.14 x 0.84 m between the frame boards), with a little margin
@@ -144,6 +157,27 @@ namespace Saltmoss.EditorTools
             sys.AddComponent<PotsVisual>();
             sys.AddComponent<Weather3D>();
             sys.AddComponent<AmbientLife>();
+            // the expansions (Docs/EXPANSION.md)
+            sys.AddComponent<Schedules>();
+            sys.AddComponent<Season>();
+            sys.AddComponent<Crew>();
+            sys.AddComponent<Rival>();
+            var festival = sys.AddComponent<Festival>();
+            sys.AddComponent<Expedition>();
+            var beach = sys.AddComponent<Beachcomb>();
+            beach.spots = PosList("beach_spots").ToArray();
+            festival.dressing.AddRange(festivalGos);
+            festival.launch = Anchor("lantern_launch", world);
+            // every timetable spot as a transform Schedules can walk people to
+            var spots = new GameObject("Spots").transform;
+            spots.SetParent(world);
+            foreach (var kv in anchors)
+                if (kv.Value is Dictionary<string, object> ad && ad.ContainsKey("pos"))
+                {
+                    var t = new GameObject("spot_" + kv.Key).transform;
+                    t.SetParent(spots);
+                    t.SetPositionAndRotation(Pos(kv.Key, Vector3.zero), Quaternion.Euler(0, Yaw(kv.Key), 0));
+                }
             var refs = sys.AddComponent<WorldRefs>();
             var boot = sys.AddComponent<GameBoot>();
             refs.playerSpawn = Anchor("player_spawn", world);
@@ -193,6 +227,23 @@ namespace Saltmoss.EditorTools
                 b.partner = "walter";
                 b.radius = 2.2f;
             }
+            if (shelfGo != null)
+            {
+                shelfGo.AddComponent<Shelf>();
+                var s = shelfGo.AddComponent<SimpleInteractNode>();
+                s.prompt = "The porch shelf";
+                s.node = "pip_shelf";
+                s.radius = 1.8f;
+                s.anchorOffset = new Vector3(0f, 1.0f, 0f);
+            }
+            var sbStand = Anchor("season_board_stand", world);
+            if (sbStand != null)
+            {
+                var b = sbStand.gameObject.AddComponent<SimpleInteractNode>();
+                b.prompt = "Read the season board";
+                b.node = "season_board";
+                b.radius = 2.2f;
+            }
             if (refs.pipDoor != null)
             {
                 var d = refs.pipDoor.gameObject.AddComponent<SimpleInteractNode>();
@@ -210,6 +261,16 @@ namespace Saltmoss.EditorTools
             MakeNpc("marge", "marge_post", cast);
             MakeNpc("inkwell", "inkwell_post", cast);
             var shelby = MakeNpc("shelby", "shelby_post", cast);
+            MakeNpc("tern", "tern_post", cast);
+            // the Otter Twins come with their chowder cart on Lantern Night
+            foreach (var (twin, side) in new[] { ("rosa", -0.45f), ("rollo", 0.45f) })
+            {
+                var t = MakeNpc(twin, "twins_stand", cast);
+                if (t == null) continue;
+                t.transform.position += t.transform.right * side;
+                t.GetComponent<Npc>().hub = "lantern_twins";
+                festival.dressing.Add(t);
+            }
             if (shelby != null && anchors.TryGetValue("shelby_wander", out var sw) && sw is Dictionary<string, object> swd)
                 shelby.GetComponent<Npc>().wanderRadius = Convert.ToSingle(swd["radius"]);
 

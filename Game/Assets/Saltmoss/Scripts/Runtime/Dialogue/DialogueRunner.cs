@@ -36,6 +36,9 @@ namespace Saltmoss
             actors[id] = new WorldActor { root = root, face = face, anim = anim };
         }
 
+        /// <summary>Who Pip is talking to in the current conversation (null for scenes without a partner).</summary>
+        public static string Partner => I != null && Active ? I.partner : null;
+
         public static WorldActor Actor(string id) => id != null && actors.TryGetValue(id, out var a) ? a : null;
 
         static DialogueRunner Ensure()
@@ -358,6 +361,18 @@ namespace Saltmoss
                 case "wait": yield return new WaitForSecondsRealtime(float.Parse(A(0), CultureInfo.InvariantCulture)); break;
                 case "set": Vars[A(0)] = string.Join(" ", a, 1, a.Length - 1); break;
                 case "if": if (Cond(string.Join(" ", a))) jump(s.target); break;
+                case "hearts":
+                    if (a.Length > 1 && int.TryParse(A(1), out var hp)) Friends.Add(A(0), hp);
+                    break;
+                case "random":
+                {
+                    // jump to one of the listed nodes (those that exist), at random
+                    var opts = new List<string>();
+                    foreach (var n in a) if (DialogueScript.Has(n)) opts.Add(n);
+                    if (opts.Count > 0) jump(opts[UnityEngine.Random.Range(0, opts.Count)]);
+                    break;
+                }
+                case "radio": Radio.Play(A(0)); break;
                 case "end": jump("end"); break;
                 case "event":
                 {
@@ -370,7 +385,11 @@ namespace Saltmoss
             }
         }
 
-        /// <summary>flag:x, !flag:x, money>=n, has:item[:n], day>=n, restoration>=n, donated>=n, upgrade:x, found:x, night, storm.</summary>
+        /// <summary>
+        /// flag:x, !flag:x, money>=n, has:item[:n], day>=n, restoration>=n, donated>=n, upgrade:x, found:x, night, storm,
+        /// and for the expansions: hearts:who>=n, talked:who, season>=n, sday==n, quota, crew:who, fog>=n, visited:place,
+        /// festival, atpost:who, seasonwon>=n.
+        /// </summary>
         public static bool Cond(string cond)
         {
             if (string.IsNullOrWhiteSpace(cond)) return true;
@@ -402,6 +421,17 @@ namespace Saltmoss
                 return GameState.Count(D.pocket, p[0]) + GameState.Count(D.stock, p[0]) + GameState.Count(D.hold, p[0]) >= need;
             }
             if (c == "night") return DayCycle.I != null && DayCycle.I.IsNight;
+            if (c.StartsWith("hearts:")) return CompareNamed(c.Substring(7), Friends.Hearts);
+            if (c.StartsWith("talked:")) return Friends.TalkedToday(c.Substring(7));
+            if (c.StartsWith("crew:")) { string who = c.Substring(5); return who == "none" ? string.IsNullOrEmpty(Crew.Today) : Crew.Today == who; }
+            if (c.StartsWith("visited:")) return D.visited.Contains(c.Substring(8));
+            if (c.StartsWith("atpost:")) return Schedules.AtPost(c.Substring(7));
+            if (c == "quota") return Season.QuotaMetToday;
+            if (c == "festival") return Festival.On;
+            if (Compare(c, "seasonwon", D.season.cups, out bool sw)) return sw;
+            if (Compare(c, "season", D.season.number, out bool sn)) return sn;
+            if (Compare(c, "sday", Season.Day, out bool sd)) return sd;
+            if (Compare(c, "fog", D.fog, out bool fg)) return fg;
             if (c == "storm") return D.weather >= (int)Weather.Squalls;
             if (Compare(c, "money", D.money, out bool r)) return r;
             if (Compare(c, "day", D.day, out r)) return r;
@@ -421,6 +451,20 @@ namespace Saltmoss
                 return Vars.ContainsKey(body) && !string.IsNullOrEmpty(Vars[body]);
             }
             Debug.LogWarning("[Dialogue] unknown condition " + c);
+            return false;
+        }
+
+        /// <summary>"who>=n" style comparisons on a per-name value (hearts:walter>=2).</summary>
+        static bool CompareNamed(string body, Func<string, int> value)
+        {
+            string[] ops = { ">=", "<=", "==", ">", "<" };
+            foreach (var op in ops)
+            {
+                int k = body.IndexOf(op, StringComparison.Ordinal);
+                if (k <= 0) continue;
+                Compare(op + body.Substring(k + op.Length), "", value(body.Substring(0, k)), out bool r);
+                return r;
+            }
             return false;
         }
 

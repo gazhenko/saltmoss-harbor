@@ -19,13 +19,32 @@
 !if flag:ceremony_pending -> walter_ceremony
 !if !flag:met_nell and !flag:met_walter -> walter_see_nell
 !if !flag:met_walter -> walter_first
+# --- season (A): the code sets/clears these flags
+!if flag:season_finale_ready and !flag:season_finale_seen -> season_finale
+!if flag:blow_missed_pending -> blow_missed
+!if flag:season_ready and !flag:season_open -> season_announce
+# --- story chain (B): friends_walter.txt
+!if hearts:walter>=2 and !flag:walter_story1 -> walter_story1
+!if hearts:walter>=5 and flag:walter_story1 and !flag:walter_story2 and restoration>=1 -> walter_story2
+!if hearts:walter>=8 and flag:walter_story2 and !flag:walter_story3 and restoration>=2 -> walter_story3
+-> walter_menu
+
+=== walter_menu
 !mumble walter
 @walter neutral: What can I do for you, skipper?
+? How are things? -> walter_chat
+? I brought you something -> walter_gift
 ? What's the weather doing? -> walter_weather
 ? Can you fix up the Sally Mae? -> walter_yard
+? Anything else? -> walter_hub_else
+
+=== walter_hub_else
+@walter neutral: Go on, skipper.
 ? How's the harbour coming along? -> walter_progress
 ? Any tips for the sea? -> walter_tips
-? Just saying hello! -> walter_bye
+? About Gran's chart… -> walter_chart | if flag:chart_found
+? How's the season board looking? -> season_board | if flag:season_open
+? That's all, thanks! -> walter_bye
 
 === walter_see_nell
 !mumble walter hrrm
@@ -79,6 +98,7 @@
 !if !flag:hauled_pot -> walter_tip_pots
 !if !flag:dredged -> walter_tip_dredge
 !if restoration<1 -> walter_tip_shop
+!if !upgrade:lights -> walter_tip_lights
 @walter smug: The best fish bite at the edges of the day. And the strangest ones only come up at night, or in a storm.
 @walter thinking: They say the {w}oarfish{/w} rises when the Deep gets angry. Never seen one myself. Never not looked, either.
 -> walter_hub_more

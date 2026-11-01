@@ -215,6 +215,51 @@ excl(*TT.STREET[:1], 0, 0) if False else None
 excl((TT.STREET[0] + TT.STREET[1]) / 2, (TT.STREET[2] + TT.STREET[3]) / 2, (TT.STREET[1] - TT.STREET[0]) / 2 + 0.5,
      (TT.STREET[3] - TT.STREET[2]) / 2 + 0.3)
 
+# =================================================================================================================
+# the expansions (Docs/EXPANSION.md): the townsfolk's timetable spots (Schedules.cs), the season board and Tern's
+# berth (King Crab Season), the porch shelf, beachcombing and Lantern Night (Neighbours)
+
+# evenings out and front doors (home spots hide the character indoors)
+anchor("walter_evening", (1.7, DECK, 36.9), 15)                    # leaning on the rail at the end of the pier
+anchor("nell_evening", (64.0, gy(64.0, 33.0), 33.0), -40)            # the bench on the lighthouse walk
+anchor("marge_evening", (-2.4, DECK, 2.9), -100)                    # gossiping by the Salty Puffin's door
+anchor("inkwell_evening", (-37.5, gy(-37.5, 14.2), 14.2), 20)        # stargazing on the beach
+anchor("home_walter", (9.0, DECK, -8.4), 0)                        # the office door on the promenade
+anchor("home_nell", (-5.6, gy(-5.6, -20.6), -20.6), 188)
+anchor("home_marge", world(*POST, (0.0, 0.0, 2.9)), POST[1] + 180)
+anchor("home_inkwell", anchors["museum_door"]["pos"], anchors["museum_door"]["yaw"])
+anchor("home_tern", (-0.85, DECK, 24.0), -90)                       # aboard the Belle (the gangway by her berth)
+# Shelby's afternoon rounds: the street, the pier, the promenade by Pip's
+anchor("shelby_roam_1", (-1.5, TT.STREET_Y, -12.6), 120)
+anchor("shelby_roam_2", (0.0, DECK, 19.5), 0)
+anchor("shelby_roam_3", (17.6, DECK, -10.3), -90)
+
+# King Crab Season: the Brinecliff Belle's berth west of the pier, the season board on the street by the office
+anchor("belle_berth", (-4.8, 0.0, 24.0), 0)
+SEASON_BOARD = ((15.6, TT.STREET_Y, -13.4), 0)
+add("town/season_board", SEASON_BOARD[0], SEASON_BOARD[1], "box", "season_board")
+excl(15.6, -13.4, 1.4, 0.8)
+anchor("season_board_stand", (15.6, TT.STREET_Y, -11.9), 180)       # where Pip reads it
+anchor("tern_post", (13.7, TT.STREET_Y, -12.7), 60)
+anchor("crew_wait", (5.0, 0.5, 23.4), 90)                            # on the floating dock by the Sally Mae
+# the fish fry and Lantern Night gather on the pier head, facing the harbour mouth
+for i, (x, z, yaw) in enumerate(((-1.9, 35.3, 120), (-0.6, 36.5, 170), (0.9, 36.5, 190), (2.0, 35.3, 240), (-1.5, 33.6, 60), (1.6, 33.6, 300))):
+    anchor(f"fry_{i}", (x, DECK, z), yaw)
+for i, x in enumerate((-2.6, -1.5, -0.4, 0.7, 1.8, 2.9)):
+    anchor(f"festival_{i}", (x, DECK, 36.7 if abs(x) < 2.5 else 36.1), 0)
+anchor("lantern_launch", (0.0, DECK, 38.6), 0)
+# festival dressing: lantern strings along the pier and over the pier head, the Otter Twins' cart on the platform
+for z in (5.0, 13.0, 21.0, 29.0):
+    add("town/paper_lantern_string", (0.0, DECK + 2.6, z), 90, "none", "festival")
+add("town/paper_lantern_string", (0.0, DECK + 2.9, 35.0), 0, "none", "festival")
+add("town/chowder_stall", (2.9, DECK, 14.6), -90, "box", "festival")
+anchor("twins_stand", (1.4, DECK, 14.6), 90)
+
+# Pip's porch shelf, against the house wall beside the door
+PORCH_SHELF = ((20.0, DECK, 6.3), -90)
+add("town/porch_shelf", PORCH_SHELF[0], PORCH_SHELF[1], "box", "porch_shelf")
+excl(20.0, 6.3, 0.9, 0.5, -90)
+
 
 def prop(model, x, z, yaw=None, y=None, collide="box", tag="prop", scale=1.0, sink=0.0):
     yaw = rng.uniform(0, 360) if yaw is None else yaw
@@ -339,6 +384,12 @@ for mdl, x, y, z, yaw in SHACKS:
 # rowboats: two moored (keel just under the water), three pulled up on the west beach
 add("town/rowboat", (-2.35, -0.18, 11.6), 3, "box", "boat_moored")
 add("town/rowboat_red", (-19.6, -0.18, 12.4), -6, "box", "boat_moored")
+# tier 3 (the lighthouse relit): the harbour's boats come back — more rowboats on moorings round the basin, clear of
+# the Sally Mae's and the Belle's ways out
+for mdl, x, z, yaw in (("town/rowboat", -14.0, 22.0, 20), ("town/rowboat_red", -17.5, 33.0, -12), ("town/rowboat", 22.5, 31.0, 165),
+                       ("town/rowboat_red", 27.0, 19.5, 200), ("town/rowboat", -27.0, 38.0, 35)):
+    if gy(x, z) < -0.6:
+        add(mdl, (x, -0.18, z), yaw, "box", "boat_moored tier3")
 for mdl, x, z, yaw in (("town/rowboat_beached", -40.0, 15.4, 205), ("town/rowboat_upturned", -44.0, 13.2, 80),
                        ("town/rowboat_beached", -47.0, 16.8, 160)):
     prop(mdl, x, z, yaw, collide="box", tag="beach", sink=0.04)
@@ -568,11 +619,35 @@ for (x, y, z, mdl, yaw) in ((-40, 42, -60, "town/cloud_1", 0), (35, 48, -75, "to
 
 
 # =================================================================================================================
+def beach_spots():
+    """Where the morning tide leaves finds (Beachcomb.cs): open sand and tide-pool rims on the west beach, clear of props."""
+    rs = np.random.default_rng(77)
+    taken = [(it["pos"][0], it["pos"][2]) for it in inst if it.get("tag") not in ("sky", "scenery", "terrain")]
+    spots = []
+    for _ in range(4000):
+        x, z = rs.uniform(-50.0, -20.0), rs.uniform(-2.0, 22.0)
+        y = gy(x, z)
+        if not (0.15 < y < 1.6) or excluded(x, z, 0.8):
+            continue
+        if any((x - tx) ** 2 + (z - tz) ** 2 < 1.6 ** 2 for tx, tz in taken):
+            continue
+        if any((x - sx) ** 2 + (z - sz) ** 2 < 3.5 ** 2 for sx, _, sz in spots):
+            continue
+        spots.append((round(x, 2), y, round(z, 2)))
+        if len(spots) >= 14:
+            break
+    anchors["beach_spots"] = [list(p) for p in spots]
+    print(f"[layout] {len(spots)} beach spots")
+
+
 def finish():
     # lights from sockets
     lan, win = [], []
     lamp = None
+    beach_spots()
     for it in inst:
+        if it.get("tag") == "festival":
+            continue   # Lantern Night lights are the festival's own (Festival.cs)
         socks = sockets(it["model"])
         for name, (p, q) in socks.items():
             w = [round(v, 3) for v in world(it["pos"], it["yaw"], p * it["scale"])]

@@ -1,0 +1,313 @@
+# Walter — Neighbours: daily chat, gifts and the three story scenes (Gran's first mate; the great storm; her last run).
+# Entry nodes: walter_chat, walter_gift, walter_story1, walter_story2, walter_story3 (triggered from walter_hub).
+
+# ------------------------------------------------------------------ daily chat
+=== walter_chat
+!event daily walter
+!if storm -> walter_chat_storm
+!if hour>=19 -> walter_chat_evening
+!if hearts:walter>=8 -> walter_chat_t3
+!if hearts:walter>=5 -> walter_chat_t2
+!if hearts:walter>=2 -> walter_chat_t1
+-> walter_chat_t0
+
+=== walter_chat_t0
+!random walter_chat_kipper walter_chat_gulls walter_chat_barometer walter_chat_tide walter_chat_news
+
+=== walter_chat_t1
+!random walter_chat_kipper walter_chat_gulls walter_chat_wax walter_chat_marge walter_chat_inkwell walter_chat_shelby walter_chat_news
+
+=== walter_chat_t2
+!random walter_chat_wax walter_chat_marge walter_chat_shelby walter_chat_knots walter_chat_deep walter_chat_pepper walter_chat_news
+
+=== walter_chat_t3
+!random walter_chat_knots walter_chat_pepper walter_chat_proud walter_chat_groan walter_chat_between walter_chat_inkwell walter_chat_news
+
+# progress-aware: the most recent thing that happened in the harbour
+=== walter_chat_news
+!if flag:walter_story3 -> walter_chat_badge
+!if fog>=1 -> walter_chat_fog
+!if flag:season_open -> walter_chat_season
+!if season>=1 -> walter_chat_tern
+!if restoration>=1 -> walter_chat_lanterns
+-> walter_chat_tide
+
+=== walter_chat_evening
+!random walter_chat_eve_stroll walter_chat_eve_lanterns walter_chat_eve_stars
+
+=== walter_chat_kipper
+@walter happy: Had a kipper for breakfast. [smug]Then a second kipper, for balance.{p} A walrus lists to one side on a single kipper.
+@walter neutral: Nell says I'll turn into one. [laugh]HAR! Worse things to be.
+-> walter_hub_more
+
+=== walter_chat_gulls
+@walter angry: The gulls have been at my cap again. I've told 'em: it's a cap, not a nest.
+@walter smug: One of 'em answered back. [thinking]I'm fairly sure it was the one Nell calls Gerald.
+-> walter_hub_more
+
+=== walter_chat_barometer
+@walter thinking: Tapped the barometer twice this morning. [surprised]It tapped back.
+@walter neutral: Might be the pipes. Might need a new barometer. [smug]Might be the barometer's finally got an opinion.
+-> walter_hub_more
+
+=== walter_chat_tide
+@walter neutral: Tide's on the turn. Always is, when you ask.{p} [happy]Sixty years I've watched it and it's never once been late.
+@walter smug: Can't say that about the post.
+-> walter_hub_more
+
+=== walter_chat_wax
+@walter neutral: Nell gave me a tin of moustache wax for my birthday. [thinking]Smells of chowder.
+@walter smug: Everything Nell gives you smells of chowder. [happy]Not a complaint, skipper. It's the harbour's perfume.
+-> walter_hub_more
+
+=== walter_chat_marge
+@walter angry: Marge tell you about the cap? [neutral]That pelican has eyes in the back of her feathers.
+@walter smug: She times me, you know. Has a clock for it. [laugh]HAR — I polish slower on purpose now, just to spoil her sums.
+-> walter_hub_more
+
+=== walter_chat_inkwell
+@walter thinking: Inkwell wants to borrow my cap for a display. "Harbourmasters of the North."
+@walter smug: Told him I'm still using it. [happy]He's made the sign anyway. Hope springs eternal in an octopus.
+-> walter_hub_more
+
+=== walter_chat_shelby
+@walter laugh: The crab child asked me if walruses can swim. [angry]Can walruses SWIM.
+@walter smug: I showed her. [neutral]The office is still damp. [happy]Worth it.
+-> walter_hub_more
+
+=== walter_chat_knots
+@walter sad: Your gran used to stand right there and tell me my knots were sloppy.
+@walter smug: They were. [laugh]Still are. I just tie 'em where nobody's looking now.
+-> walter_hub_more
+
+=== walter_chat_deep
+@walter thinking: Out in the Deep this morning the water went that colour. [worried]Pewter. Like it's thinking about something.
+@walter neutral: Nothing to worry about. [smug]Just worry about it a bit.
+-> walter_hub_more
+
+=== walter_chat_pepper
+@walter laugh: Nell's pepper has got worse. [surprised]I mean better. Better! [smug]Don't tell her I said worse.
+@walter happy: Sneezed clean across the counter. The gull behind me thought it was a foghorn.
+-> walter_hub_more
+
+=== walter_chat_proud
+@walter neutral: Sixty years I've watched this harbour, skipper.{p} [happy]Never been prouder of it than this morning.
+@walter smug: Don't let it go to your head. Your cap won't fit.
+-> walter_hub_more
+
+=== walter_chat_groan
+@walter thinking: Heard the Sally Mae groan at the berth last night. [happy]Not a bad groan. A settling-in groan.
+@walter neutral: Boats do that when they're happy. [smug]So do walruses, come to that.
+-> walter_hub_more
+
+=== walter_chat_between
+@walter neutral: Between us, skipper.{pp} [sad]When your gran went, I thought that was it for Saltmoss. Last lantern out.
+@walter happy: Shows what a walrus knows. [laugh]HAR.
+-> walter_hub_more
+
+=== walter_chat_storm
+@walter worried: Filthy out there. The barometer's sulking in the corner.
+@walter determined: If you must go out, keep her nose into it and be home before the light goes. [neutral]I'll be on the pier. I'm always on the pier.
+-> walter_hub_more
+
+=== walter_chat_eve_stroll
+@walter happy: Evening stroll. End of the pier, same as every night. [neutral]The sea likes to be looked at.
+@walter smug: And I like looking at it. Suits us both.
+-> walter_hub_more
+
+=== walter_chat_eve_lanterns
+!if restoration<1 -> walter_chat_eve_dark
+@walter happy: Look at those lanterns. [neutral]I used to walk this pier in the dark counting the ones that worked.
+@walter smug: Now I count the ones that don't. [laugh]Takes less time.
+-> walter_hub_more
+
+=== walter_chat_eve_dark
+@walter sad: Half the lanterns dark. [neutral]I walk the pier every night and count the ones still going. [determined]We'll get 'em all lit, skipper. Mark me.
+-> walter_hub_more
+
+=== walter_chat_eve_stars
+@walter thinking: Clear night. Inkwell's down on the beach cataloguing the stars. [smug]They refuse to be labelled. I like that in a star.
+@walter happy: Your gran steered by 'em. Said a compass is only ever an opinion.
+-> walter_hub_more
+
+=== walter_chat_lanterns
+@walter happy: Lanterns lit all along the pier. [neutral]Folk shopping after dark. Haven't seen that since the cannery whistle.
+@walter smug: Keep at it. I've got more plans than moustache, and I've got a lot of moustache.
+-> walter_hub_more
+
+=== walter_chat_tern
+@walter angry: Tern's been bragging about his pot strings. Bragging! On MY pier!
+@walter laugh: HAR. [happy]Good to have him, mind. A harbour needs two boats to argue about. [smug]Don't tell him I said so.
+-> walter_hub_more
+
+=== walter_chat_season
+@walter determined: Season's on. Quotas, tallies, a tern with a whistle. [happy]Pier hasn't been this busy in years.
+@walter smug: Beat him, skipper. [neutral]Kindly. But beat him.
+-> walter_hub_more
+
+=== walter_chat_fog
+@walter worried: Gran's chart. I keep thinking about that fog bank.
+@walter determined: If you go out there, you radio. Every hour. [neutral]I mean it, skipper. The fog took better navigators than me.
+-> walter_hub_more
+
+=== walter_chat_badge
+@walter happy: Still got the badge on? [smug]Good. Keep it polished.
+@walter laugh: HAR — you've caught it off me. Polishing. [neutral]It's catching, round here.
+-> walter_hub_more
+
+# ------------------------------------------------------------------ gifts
+=== walter_gift
+!event gift walter
+!if var:gift_reaction==none -> walter_gift_none
+!if var:gift_reaction==again -> walter_gift_again
+!if var:gift_id==ship_lantern -> walter_gift_lantern
+!if var:gift_id==brass_compass -> walter_gift_compass
+!if var:gift_id==sextant -> walter_gift_sextant
+!if var:gift_reaction==loved -> walter_gift_loved
+!if var:gift_reaction==liked -> walter_gift_liked
+!if var:gift_reaction==disliked -> walter_gift_disliked
+-> walter_gift_neutral
+
+=== walter_gift_lantern
+@walter surprised: A ship's lantern! [happy]I'll hang it in the office window. A light for the harbour, from the harbour.
+!gesture walter Cheer
+@walter laugh: HAR! Thank you, skipper. [neutral]Red to port, green to starboard, Walter in the middle.
+-> walter_hub_more
+
+=== walter_gift_compass
+@walter surprised: A brass compass! [smug]Still points north. So do I, mostly.
+@walter happy: Thank you, skipper. Truly. [thinking]I'll keep it on the desk, where I can argue with it.
+-> walter_hub_more
+
+=== walter_gift_sextant
+@walter surprised: A sextant! [sad]Your gran could shoot the sun with one of these in a gale.
+@walter thinking: I'll practise. On calm days. In the office. [happy]Thank you, {name}.
+-> walter_hub_more
+
+=== walter_gift_loved
+@walter surprised: Well, I'll be. {gift}. For me?{p} [happy]Don't look, skipper. Something in my eye. Salt. It's salt.
+!gesture walter Nod
+-> walter_hub_more
+
+=== walter_gift_liked
+@walter happy: {gift}, eh? Proper treasure. [smug]I'll find it a shelf. Thank you, skipper.
+-> walter_hub_more
+
+=== walter_gift_neutral
+@walter thinking: {gift}. Hm. [neutral]Well. It's the thought that counts, and I count it. [happy]Ta.
+-> walter_hub_more
+
+=== walter_gift_disliked
+@walter angry: {gift}? Skipper, that's junk. Sea junk. [neutral]I'll… put it in the bin for you. There. [smug]Gift received.
+-> walter_hub_more
+
+=== walter_gift_none
+@walter smug: Changed your mind? Fair enough. [neutral]A gift ungiven is a gift saved.
+-> walter_hub_more
+
+=== walter_gift_again
+@walter laugh: Another one? HAR! [neutral]One a day, skipper, or I'll get spoiled and start expecting it.
+-> walter_hub_more
+
+# ------------------------------------------------------------------ story 1: the cap
+=== walter_story1
+@narrator neutral: Walter has his cap off and is going at the brim with a rag. He doesn't stop when he sees Pip.
+@pip happy: Marge says you've polished that cap every morning since I got here.
+@walter angry: Marge says. [sad]Marge says a lot.{pp} [neutral]She's right, though.
+@walter neutral: This cap was a present. From your gran. [thinking]First day I was her first mate on the Sally Mae.
+@pip surprised: You were Gran's first mate? You never said!
+@walter smug: Twelve years, skipper. I hauled, she steered. I got seasick, she laughed. [happy]HAR, she laughed a lot.
+@walter neutral: Then the harbour office came up and she said "Walter, you're better at shouting than hauling."{p} So I took the job.
+@pip thinking: And the cap?
+@walter sad: She said "Keep it clean, Walter, so I can find you from the Deep."{p} Every evening I stood at the end of the pier so she could see it coming in.
+@walter thinking: When she… [neutral]Well. I stopped. No point polishing a cap nobody's looking for.
+@walter happy: Then you took the Sally Mae out that first morning. Caught myself with the rag in my flipper before I'd had my kipper.
+? I'll look for it every time -> walter_story1_look
+? You should've told me sooner -> walter_story1_sooner
+
+=== walter_story1_look
+@walter laugh: HAR! You'd better. [smug]It's the shiniest cap on the Grey Sea.
+-> walter_story1_end
+
+=== walter_story1_sooner
+@walter smug: Would've sounded soft. [happy]Does sound soft. I'm a walrus, skipper. I'm allowed.
+-> walter_story1_end
+
+=== walter_story1_end
+@narrator neutral: Walter puts the cap back on and squares it. It does gleam.
+@walter neutral: Right. Enough of that. [happy]Go and catch something, so I've got a reason to stand on the pier.
+!jingle jingle_story
+!flag walter_story1
+!hearts walter 10
+-> walter_hub_more
+
+# ------------------------------------------------------------------ story 2: the great storm
+=== walter_story2
+@walter neutral: See the Persistence up there? Inkwell's museum. Biggest trawler Saltmoss ever had.{p} [sad]Know why she's sitting on the beach?
+@pip thinking: The Professor said she washed up in the great storm.
+@walter smug: Washed up. HAR. [neutral]She was driven up. Twenty-two years ago. Worst blow I've seen. The barometer fell off the wall.
+@walter worried: The Persistence lost her rudder out in the Deep with eleven aboard. Radio going: "Saltmoss, Saltmoss, we're going on the rocks."
+@walter neutral: Every skipper in the harbour stood on this pier. Nobody went. [sad]I didn't go. Nobody could've. That's what we told each other.
+@walter determined: Your gran didn't tell anyone anything.{p} She just cast off.
+@pip surprised: In the Sally Mae? In {b}that{/b}?
+@walter neutral: In the Sally Mae. One puffin, one lantern, forty feet of boat. [thinking]I'd never seen her angry at the sea before. She was that night.
+@walter neutral: She couldn't tow a trawler. So she ran alongside, in the dark, in waves like houses, and took them off three at a time.
+@walter sad: Four trips. On the last one a wave picked the Persistence up and put her on the beach where she sits now.{p} Empty. Every soul off her.
+@walter happy: Your gran came in at dawn with the lantern still lit. Tied up, looked at me, and said "Walter, put the kettle on."
+@pip sad: "Put the kettle on."
+@walter smug: That's why nobody argued when Inkwell wanted to keep the hull. [neutral]It's not a museum, skipper. It's a monument. He just fills it with fish.
+? Why didn't you tell me before? -> walter_story2_why
+? Did she ever talk about it? -> walter_story2_talk
+
+=== walter_story2_why
+@walter sad: You were small. Then you were away. [neutral]And some stories want telling on the pier with the lanterns lit. Not in a letter.
+-> walter_story2_end
+
+=== walter_story2_talk
+@walter smug: Never. Not once. [happy]When folk thanked her she'd say "the Sally Mae did it, I just held the wheel."
+-> walter_story2_end
+
+=== walter_story2_end
+@walter determined: So. When you're out in the Deep and the sky goes black: come home.{p} [sad]I've watched one puffin go out into that. I'd rather not watch two.
+@pip determined: I'll come home, Walter. Every time.
+@walter happy: HAR. [neutral]Good. [smug]Kettle's on, by the way. Always is.
+!jingle jingle_story
+!flag walter_story2
+!hearts walter 10
+-> walter_hub_more
+
+# ------------------------------------------------------------------ story 3: Gran's last run, the cannery, the badge
+=== walter_story3
+@walter neutral: Got something for you. Been waiting for the right morning.{p} [thinking]Fresh paint, bunting on the pier. She'd have liked that. Today's the morning.
+@narrator neutral: Walter takes a battered tobacco tin from his coat and opens it with great care, as if something inside might fly off.
+@walter smug: Your gran's badge. Off her sou'wester. Brass puffin. [neutral]I polished it. Of course I polished it.
+@pip sad: Gran's badge…{p} She wore it every single day.
+@walter neutral: Every day but her last run. [thinking]She gave it me that morning on this pier. "Hold this, Walter, the pin's gone."{p} The pin was fine.
+@pip worried: Her last run?
+@walter sad: The cannery had shut that spring. Big boats, big nets, up the coast. The herring stopped coming, so the cannery stopped waiting.
+@walter neutral: Half the town went with it. Boats sold. Lanterns dark. [determined]Your gran kept going out. Said a harbour with one boat is still a harbour.
+@walter laugh: That last run she brought back the finest halibut I've ever seen. Size of a door. HAR — she made me hold it for a photograph.
+@walter sad: Then she tied up, looked at the empty pier, and said "I think that'll do, Walter."{p} Hung her sou'wester on the hook in the office. Never went out again.
+@walter neutral: She was tired, skipper. Not sad. Tired, and pleased with her halibut. [happy]There are worse ways to finish.
+@walter thinking: I kept the badge in the tin. Thought, someone'll come. [neutral]Didn't think it'd take this long. Didn't think it'd be you. [happy]Glad it's you.
+!give gran_badge
+!sfx item_get
+@pip sad: (Gran's badge. The brass is still warm from Walter's pocket.)
+? I'll wear it on the Sally Mae -> walter_story3_wear
+? Thank you, Walter -> walter_story3_thanks
+
+=== walter_story3_wear
+@walter happy: She'd like that. [smug]Pin's fine, by the way. Always was.
+-> walter_story3_end
+
+=== walter_story3_thanks
+@walter neutral: Don't thank me. Thank her. [smug]Then go and catch something ridiculous. She'd want a photograph.
+-> walter_story3_end
+
+=== walter_story3_end
+@walter determined: Harbour's got lanterns again. Got paint. [happy]Got a skipper.{p} That'll do, {name}. That'll do.
+!gesture walter Nod
+!jingle jingle_story
+!flag walter_story3
+!hearts walter 10
+-> walter_hub_more

@@ -58,6 +58,12 @@ namespace Saltmoss
             ShopCounter.I?.RefreshDisplay();
             Restoration.I?.Apply();
             PotsVisual.Refresh();
+            // the expansions put their worlds back as the save left them
+            Season.I?.Resync();
+            Beachcomb.I?.Resync();
+            Shelf.I?.Refresh();
+            Expedition.I?.Resync(); Festival.I?.Resync();
+            Schedules.SnapAll();
             if (DayCycle.I != null) DayCycle.I.hour = GameState.D.hour;
             if (CameraRig.I != null && player != null)
             {

@@ -16,6 +16,9 @@ namespace Saltmoss
         public string Species { get; private set; }
         public string Voice { get; private set; }
         public bool AtCounter { get; private set; }
+        /// <summary>A named regular (Neighbours), or null for a passer-by.</summary>
+        public string RegularId { get; private set; }
+        float askDelay;
 
         Vector3[] path;
         int pathIdx;
@@ -32,6 +35,9 @@ namespace Saltmoss
             foreach (var m in Models) if (ModelBank.I.Get(m) != null) ids.Add(m);
             if (ids.Count == 0) return null;
             string id = ids[Random.Range(0, ids.Count)];
+            var regular = Regulars.Pick();
+            if (regular != null && ModelBank.I.Get(regular.model) != null) id = regular.model;
+            else regular = null;
             var root = new GameObject("Customer").transform;
             root.position = path[0];
             var vis = new GameObject("Visual").transform;
@@ -42,8 +48,11 @@ namespace Saltmoss
             // a random hat or scarf
             var acc = new List<string>();
             if (cm != null) foreach (var p in cm.AllPieces) if (p.name.StartsWith("acc_")) acc.Add(p.name);
-            if (acc.Count > 0 && Random.value < 0.8f) cm.Show(acc[Random.Range(0, acc.Count)], true);
+            if (regular != null) { foreach (var p in regular.HatPieces) if (cm != null && cm.HasPiece(p)) { cm.Show(p, true); break; } }
+            else if (acc.Count > 0 && Random.value < 0.8f) cm.Show(acc[Random.Range(0, acc.Count)], true);
             var c = root.gameObject.AddComponent<Customer>();
+            c.RegularId = regular?.id;
+            if (regular != null) root.name = "Regular_" + regular.id;
             c.path = path;
             c.anim = model.AddComponent<CritterAnimator>();
             c.anim.model = cm;
@@ -61,6 +70,16 @@ namespace Saltmoss
         void PickOrder()
         {
             var stock = GameState.D.stock;
+            // regulars mostly come for their favourite
+            var reg = Regulars.Get(RegularId);
+            if (reg != null && Catalog.Get(reg.favourite) != null && (GameState.Count(stock, reg.favourite) > 0 || Random.value < 0.5f))
+            {
+                Wants = reg.favourite;
+                Count = reg.id == "perpetua" || reg.id == "barnaby" ? 2 : 1;
+                int h = GameState.Count(stock, Wants);
+                if (h > 0) Count = Mathf.Min(Count, h);
+                return;
+            }
             if (stock.Count > 0 && Random.value < 0.8f)
             {
                 int total = GameState.Count(stock);
@@ -108,7 +127,14 @@ namespace Saltmoss
             AtCounter = false;
             bubble?.Close();
             face.expression = wasHappy ? Expr.Happy : Expr.Worried;
-            if (wasHappy) { anim.Play(Gesture.Hop, 0.8f); BubbleText.Show(transform.position + Vector3.up * 1.6f, "♥", 1.4f); VoiceBlips.I?.Mumble(Voice, "ooh!"); }
+            var reg = Regulars.Get(RegularId);
+            if (reg != null && asked)
+            {
+                Regulars.Visit(reg.id, wasHappy);
+                Barks.Say($"bark_regular_{reg.id}_{(wasHappy ? "thanks" : "shrug")}", transform, HeightOf(), Voice, 3f, reg.name);
+                anim.Play(wasHappy ? Gesture.Hop : Gesture.Shrug, 1f);
+            }
+            else if (wasHappy) { anim.Play(Gesture.Hop, 0.8f); BubbleText.Show(transform.position + Vector3.up * 1.6f, "♥", 1.4f); VoiceBlips.I?.Mumble(Voice, "ooh!"); }
             else { anim.Play(Gesture.Shrug, 1f); VoiceBlips.I?.Mumble(Voice, "hm-mm"); }
             pathIdx = path.Length - 1;
         }
@@ -157,11 +183,18 @@ namespace Saltmoss
                 if (!asked)
                 {
                     asked = true;
-                    VoiceBlips.I?.Mumble(Voice);
                     face.Bounce();
+                    var reg = Regulars.Get(RegularId);
+                    // a regular says hello first, then shows the order
+                    if (reg != null && Barks.Say($"bark_regular_{reg.id}_hello", transform, HeightOf(), Voice, 2.6f, reg.name) != null) askDelay = 2.6f;
+                    else VoiceBlips.I?.Mumble(Voice);
+                }
+                if (bubble == null && askDelay <= 0f)
+                {
                     var icon = ItemStage.Ensure().Icon(Wants);
                     bubble = BubbleText.Show(Vector3.zero, "×" + Count, 9999f, icon, transform, Vector3.up * HeightOf());
                 }
+                askDelay -= dt;
             }
         }
 

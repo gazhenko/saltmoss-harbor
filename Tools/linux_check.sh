@@ -4,7 +4,7 @@
 #   Tools/linux_check.sh      -> Builds/shots/linux/
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-HOST="${SM_HOST:-kiki-unity}"
+HOST="${UNITY_HOST:-${SM_HOST:-kiki-unity}}"
 OUT="$ROOT/Builds/shots/linux"; mkdir -p "$OUT"; rm -f "$OUT"/shot_*.png "$OUT"/player.log
 ssh "$HOST" 'set -e; D=$HOME/Projects/saltmoss-harbor/Builds/linux; S=/tmp/saltmoss-linux-check; rm -rf $S; mkdir -p $S; cd $D; chmod +x SaltmossHarbor.x86_64;
   LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 900 xvfb-run -n ${SM_XDISPLAY:-177} -s "-screen 0 1280x720x24" ./SaltmossHarbor.x86_64 -force-glcore \

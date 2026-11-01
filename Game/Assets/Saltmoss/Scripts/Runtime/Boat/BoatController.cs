@@ -22,6 +22,37 @@ namespace Saltmoss
         public float maxSpeed = 8.5f, boostSpeed = 11.5f, reverseSpeed = 2.6f;
         public float worldRadius = 780f;
         public Vector2 harbourMouth = new Vector2(0f, 75f);
+        /// <summary>Top-speed multiplier (towing the Belle home in the Big Blow).</summary>
+        public float speedScale = 1f;
+        /// <summary>Fishing grounds past the fog bank (Skerry Point, the Kelp Cathedral, the Ice Shelf), by position.</summary>
+        public static System.Func<Vector3, Zone?> ExtraZone;
+        /// <summary>The Sally Mae's own berth in Saltmoss (berthPos/boardPoint move to a far place's jetty while she's there).</summary>
+        public Vector3 HomeBerth { get; private set; }
+        public bool AtHomeBerth => (berthPos - HomeBerth).sqrMagnitude < 1f;
+        /// <summary>Where the "tie up" prompt says she'll tie up.</summary>
+        public string BerthName { get; private set; } = "the berth";
+        Vector3 homeBoard;
+        float homeBerthYaw, homeBoardYaw;
+
+        /// <summary>Tie up somewhere else for a while (a far place's jetty).</summary>
+        public void UseBerth(Vector3 pos, float yaw, Vector3 board, float bYaw, string name)
+        {
+            berthPos = pos; berthYaw = yaw; boardPoint = board; boardYaw = bYaw; BerthName = name;
+        }
+
+        public void UseHomeBerth() => UseBerth(HomeBerth, homeBerthYaw, homeBoard, homeBoardYaw, "the berth");
+
+        /// <summary>Extra sea past the fog bank (Beyond the Fog's lanes and places): point, margin → open water?</summary>
+        public static System.Func<Vector3, float, bool> ExtraWorld;
+        /// <summary>The way back to open water from a point in the fog (the lanes' nearest point), if any.</summary>
+        public static System.Func<Vector3, Vector3?> ExtraWayBack;
+
+        /// <summary>Inside the fog bank's ring, or out along an opened lane.</summary>
+        public bool InWorld(Vector3 p, float margin = 0f)
+        {
+            if (Vector2.Distance(new Vector2(p.x, p.z), harbourMouth) <= worldRadius - margin) return true;
+            return ExtraWorld != null && ExtraWorld(p, margin);
+        }
 
         public bool Aboard { get; private set; }
         public bool Docked { get; private set; } = true;
@@ -61,12 +92,50 @@ namespace Saltmoss
 
         void Start()
         {
+            HomeBerth = berthPos;
+            homeBerthYaw = berthYaw;
+            homeBoard = boardPoint;
+            homeBoardYaw = boardYaw;
             var clip = AudioDirector.Bank != null ? AudioDirector.Bank.Get("engine_idle") : null;
             if (clip != null) { engine.clip = clip; engine.volume = 0f; engine.Play(); }
+            deckLights = new[] { DeckLight(helm, new Vector3(0f, 2.4f, 0.6f)), DeckLight(winch, new Vector3(0f, 2.2f, -0.4f)) };
+        }
+
+        Light[] deckLights;
+
+        /// <summary>A warm work light on the wheelhouse and one over the winch, lit at night with the Deck Lights upgrade.</summary>
+        Light DeckLight(Transform near, Vector3 offset)
+        {
+            var go = new GameObject("DeckLight");
+            go.transform.SetParent(puppet != null ? puppet.transform : transform, false);
+            go.transform.localPosition = (near != null ? transform.InverseTransformPoint(near.position) : Vector3.zero) + offset;
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(1f, 0.82f, 0.55f);
+            l.range = 14f;
+            l.intensity = 0f;
+            l.shadows = LightShadows.None;
+            go.SetActive(false);
+            return l;
+        }
+
+        void UpdateDeckLights()
+        {
+            if (deckLights == null) return;
+            float glow = DayCycle.I != null ? DayCycle.I.NightGlow : 0f;
+            bool on = GameState.Has("lights") && (Aboard || !Docked) && glow > 0.05f;
+            foreach (var l in deckLights)
+            {
+                if (l == null) continue;
+                l.gameObject.SetActive(on);
+                if (on) l.intensity = 3.2f * glow;
+            }
         }
 
         public Zone ZoneAt(Vector3 p)
         {
+            var far = ExtraZone?.Invoke(p);
+            if (far.HasValue) return far.Value;
             float d = Vector2.Distance(new Vector2(p.x, p.z), harbourMouth);
             return d < 160f ? Zone.Shallows : d < 380f ? Zone.Kelp : Zone.Deep;
         }
@@ -152,13 +221,14 @@ namespace Saltmoss
                 CameraRig.I.SnapBehindTarget();
             }
             if (GameFlow.I != null) GameFlow.I.place = GameFlow.Place.Town;
-            Unload();
+            if (AtHomeBerth) Unload();
         }
 
         /// <summary>Overnight tow (or a loaded save): the boat is back at its berth with nobody aboard.</summary>
         public void ForceDock()
         {
             StopAllCoroutines();
+            if (HomeBerth != Vector3.zero) UseHomeBerth();
             transform.SetPositionAndRotation(berthPos, Quaternion.Euler(0f, berthYaw, 0f));
             Speed = 0f;
             Docked = true;
@@ -206,7 +276,7 @@ namespace Saltmoss
             throttle = Mathf.MoveTowards(throttle, wantThrottle, dt * 1.6f);
             rudder = Mathf.MoveTowards(rudder, mv.x, dt * 2.5f);
 
-            float top = (boost ? boostSpeed : maxSpeed) * (1f - Ice * 0.45f);
+            float top = (boost ? boostSpeed : maxSpeed) * (1f - Ice * 0.45f) * speedScale;
             float target = throttle >= 0f ? throttle * top : throttle * reverseSpeed;
             float accel = target > Speed ? 1.6f : 2.4f;
             Speed = Mathf.MoveTowards(Speed, target, accel * dt);
@@ -230,12 +300,22 @@ namespace Saltmoss
                 transform.position += step;
             }
             // fog bank at the edge of the world
-            var flat = new Vector2(transform.position.x, transform.position.z) - harbourMouth;
-            if (flat.magnitude > worldRadius && Vector2.Dot(flat, new Vector2(transform.forward.x, transform.forward.z)) > 0f)
+            if (!InWorld(transform.position))
             {
-                Speed *= 0.95f;
-                transform.Rotate(0f, 40f * dt, 0f, Space.World);
-                if (Random.value < dt * 0.4f) GameState.Say("The fog's too thick out here. Turn her around!");
+                // turn her back towards open water: the harbour, or the nearest point of an open lane
+                var here = transform.position;
+                var home = new Vector3(harbourMouth.x, 0f, harbourMouth.y);
+                var lane = ExtraWayBack?.Invoke(here);
+                var to = (lane.HasValue && (lane.Value - here).sqrMagnitude < (home - here).sqrMagnitude ? lane.Value : home) - here;
+                to.y = 0f;
+                to.Normalize();
+                if (Vector3.Dot(transform.forward, to) < 0.5f)
+                {
+                    Speed *= 0.95f;
+                    float sign = Vector3.Cross(transform.forward, to).y >= 0f ? 1f : -1f;
+                    transform.Rotate(0f, 40f * sign * dt, 0f, Space.World);
+                    if (Random.value < dt * 0.4f) GameState.Say("The fog's too thick out here. Turn her around!");
+                }
             }
             var pos = transform.position;
             pos.y = 0f;
@@ -267,6 +347,7 @@ namespace Saltmoss
 
         void Effects(float dt)
         {
+            UpdateDeckLights();
             float load = Mathf.Abs(throttle);
             if (engine.clip != null)
             {

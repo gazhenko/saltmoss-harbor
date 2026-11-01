@@ -21,7 +21,30 @@ namespace Saltmoss
         Vector3 wanderTarget;
         bool near;
 
+        /// <summary>Walking between places on their timetable (Schedules moves them).</summary>
+        [System.NonSerialized] public bool walking;
+        /// <summary>Indoors: not visible, not talkable.</summary>
+        [System.NonSerialized] public bool hiddenAway;
+        /// <summary>In a conversation started by talking to them.</summary>
+        public bool Talking { get; private set; }
+
+        /// <summary>Where they stand now (after walking somewhere): idle facing and Shelby's wandering use it.</summary>
+        public void SetHome(Vector3 pos, float yaw)
+        {
+            home = pos;
+            homeYaw = yaw;
+            wanderTarget = pos;
+        }
+
         public override string Prompt => "Talk to " + Cast.Get(id).name;
+
+        static readonly System.Collections.Generic.Dictionary<string, Npc> all = new System.Collections.Generic.Dictionary<string, Npc>();
+
+        /// <summary>The townsperson with this id, if they're in the scene.</summary>
+        public static Npc Find(string id) => id != null && all.TryGetValue(id, out var n) && n != null ? n : null;
+
+        void Awake() { if (!string.IsNullOrEmpty(id)) all[id] = this; }
+        void OnDestroy() { if (id != null && all.TryGetValue(id, out var n) && n == this) all.Remove(id); }
 
         void Start()
         {
@@ -33,12 +56,23 @@ namespace Saltmoss
             VoiceBlips.I?.Warm(Cast.Get(id).voice);
         }
 
-        public override bool CanInteract(PlayerController p) => !DialogueRunner.Active && isActiveAndEnabled;
+        public override bool CanInteract(PlayerController p) => !DialogueRunner.Active && isActiveAndEnabled && !hiddenAway;
+
+        /// <summary>The node talking to them starts at (festivals route everyone to their festival lines).</summary>
+        public string EntryNode => Festival.On && DialogueScript.Has("lantern_" + id) ? "lantern_" + id : hub;
 
         public override void Interact(PlayerController p)
         {
             AudioDirector.UI("ui_open", 0.3f);
-            DialogueRunner.Play(hub, id, () => greetCooldown = 20f);
+            var agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
+            Talking = true;
+            DialogueRunner.Play(EntryNode, id, () =>
+            {
+                greetCooldown = 20f;
+                Talking = false;
+                if (agent != null && agent.isOnNavMesh) agent.isStopped = false;
+            });
         }
 
         void Update()
@@ -46,7 +80,15 @@ namespace Saltmoss
             var p = PlayerController.I;
             float dt = Time.deltaTime;
             greetCooldown -= dt;
-            if (p == null || DialogueRunner.Active) { if (anim) anim.speed = 0f; return; }
+            if (p == null || DialogueRunner.Active || hiddenAway) { if (anim) anim.speed = 0f; return; }
+            if (walking)
+            {
+                // on their way somewhere: the agent steers; just animate the walk (a quick nod if Pip's close)
+                var agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (anim) anim.speed = agent != null ? agent.velocity.magnitude : 0f;
+                if (face) face.lookTarget = (p.transform.position - transform.position).sqrMagnitude < 25f ? p.transform : null;
+                return;
+            }
             var to = p.transform.position - transform.position;
             to.y = 0f;
             float dist = to.magnitude;
@@ -76,7 +118,9 @@ namespace Saltmoss
                 {
                     speed = 0.9f;
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 200f * dt);
-                    transform.position += transform.forward * speed * dt;
+                    var ag = GetComponent<UnityEngine.AI.NavMeshAgent>();
+                    if (ag != null && ag.isOnNavMesh) ag.Move(transform.forward * speed * dt);
+                    else transform.position += transform.forward * speed * dt;
                 }
                 else if (wanderTimer <= 0f)
                 {

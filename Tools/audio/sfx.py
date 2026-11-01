@@ -1388,6 +1388,11 @@ def build(sfx_dir, out_dir, only=None, jobs=8, png=False):
     return results
 
 
+# Expansion SFX and ambiences (King Crab Season / Neighbours / Beyond the Fog) live in sfx_exp.py.
+import sfx_exp as _exp  # noqa: E402
+_exp.register(ASSETS, LOUDNESS_TARGETS)
+
+
 if __name__ == "__main__":
     ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
     SFX_DIR = os.path.join(ROOT, "Game", "Assets", "Saltmoss", "Audio", "Sfx")

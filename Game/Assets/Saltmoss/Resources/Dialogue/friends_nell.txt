@@ -1,0 +1,310 @@
+# Nell — Neighbours: daily chat, gifts and the chowder-contest story chain (the twins; the secret ingredient; the pep talk).
+# Entry nodes: nell_chat, nell_gift, nell_story1, nell_story1_give, nell_story2, nell_story2_give, nell_story3 (triggered from nell_hub).
+
+# ------------------------------------------------------------------ daily chat
+=== nell_chat
+!event daily nell
+!if flag:nell_cod_asked and !flag:nell_story1 -> nell_chat_cod_mix
+!if flag:nell_secret_asked and !flag:nell_story2 -> nell_chat_secret_mix
+-> nell_chat_pick
+
+# while an ingredient is outstanding, a gentle reminder is one of the things she might say
+=== nell_chat_cod_mix
+!random nell_chat_cod_reminder nell_chat_pick nell_chat_pick
+
+=== nell_chat_secret_mix
+!random nell_chat_secret_reminder nell_chat_pick nell_chat_pick
+
+=== nell_chat_cod_reminder
+@nell happy: Haven't forgotten about my two cod, have you? [laugh]No hurry, love. The twins aren't going anywhere. [worried]Unfortunately.
+-> nell_more
+
+=== nell_chat_secret_reminder
+@nell thinking: One Dungeness, one urchin. [smug]I've got the pot scrubbed and the lid polished and nowhere to point them.
+-> nell_more
+
+=== nell_chat_pick
+!if storm -> nell_chat_storm
+!if hour>=19 -> nell_chat_bench
+!if hearts:nell>=8 -> nell_chat_t3
+!if hearts:nell>=5 -> nell_chat_t2
+!if hearts:nell>=2 -> nell_chat_t1
+-> nell_chat_t0
+
+=== nell_chat_t0
+!random nell_chat_breakfast nell_chat_gerald nell_chat_trays nell_chat_weather nell_chat_news
+
+=== nell_chat_t1
+!random nell_chat_breakfast nell_chat_gerald nell_chat_cap nell_chat_twins nell_chat_shelby nell_chat_smelt nell_chat_news
+
+=== nell_chat_t2
+!random nell_chat_cap nell_chat_twins nell_chat_eyes nell_chat_humming nell_chat_potatoes nell_chat_smelt nell_chat_news
+
+=== nell_chat_t3
+!random nell_chat_eyes nell_chat_humming nell_chat_door nell_chat_hello nell_chat_recipe nell_chat_potatoes nell_chat_news
+
+=== nell_chat_news
+!if flag:nell_story3 and flag:lantern_announced -> nell_chat_lantern
+!if flag:lantern_announced -> nell_chat_lantern
+!if fog>=1 -> nell_chat_fog
+!if season>=1 -> nell_chat_tern
+!if restoration>=1 -> nell_chat_busy
+-> nell_chat_weather
+
+=== nell_chat_bench
+!random nell_chat_bench_a nell_chat_bench_b
+
+=== nell_chat_breakfast
+@nell thinking: Breakfast was chowder. Lunch is going to be chowder. [laugh]I'm consistent, {name}, that's what I am.
+@nell happy: Consistent and full of potatoes.
+-> nell_more
+
+=== nell_chat_gerald
+@nell angry: A gull stole a whole mackerel off the counter this morning. A WHOLE one.
+@nell smug: I've named him Gerald. [determined]I'll have him. Not today. But I'll have him.
+-> nell_more
+
+=== nell_chat_trays
+@nell happy: I polished the trays. Then I polished them again. [thinking]Nervous energy.
+@nell laugh: Catch me something to put in them before I polish straight through to the counter!
+-> nell_more
+
+=== nell_chat_weather
+@nell happy: Lovely bit of weather. [thinking]Chowder weather.
+@nell laugh: All weather is chowder weather, but this one especially.
+-> nell_more
+
+=== nell_chat_cap
+@nell smug: Walter came in for his kipper and left his cap on the counter.
+@nell laugh: Came back for it faster than I've ever seen a walrus move. [happy]Knocked over Gerald.
+-> nell_more
+
+=== nell_chat_twins
+@nell worried: Marge says the Otter Twins are coming for Lantern Night. Rosa and Rollo. With their cart. [sad]And their cream.
+@nell determined: It's fine. I'm fine. [laugh]Look how fine I am.
+-> nell_more
+
+=== nell_chat_shelby
+@nell thinking: Shelby asked if crabs can have chowder. I said yes, but not Dungeness chowder.
+@nell laugh: Felt like the kind thing. [happy]She licked the bowl.
+-> nell_more
+
+=== nell_chat_smelt
+@nell laugh: The Professor wants a tank of live smelt for the museum. I said, this is a fish shop, Professor, not a hotel.
+@nell smug: He asked if they'd get a sea view. [happy]I said they ARE the sea view.
+-> nell_more
+
+=== nell_chat_eyes
+@nell sad: Your gran used to taste my chowder with her eyes shut. Then she'd say "more pepper, Nell."
+@nell happy: Every time. [laugh]I put more in every time. Forty years of more pepper. That's why it's like that.
+-> nell_more
+
+=== nell_chat_humming
+@nell surprised: I've started humming while I cook. Didn't notice till a customer joined in.
+@nell thinking: It was the old shanty. [happy]Must've caught it off the pier. It gets in everything round here, like the salt.
+-> nell_more
+
+=== nell_chat_potatoes
+@nell smug: Secret: the potatoes go in in two goes. Half early, half late.
+@nell laugh: Now you know more than Walter. [happy]He's been asking for years. I tell him "magic".
+-> nell_more
+
+=== nell_chat_door
+@nell happy: Do you know what I love about mornings now? The door goes, and I don't know who it is.
+@nell sad: Used to be, it was always nobody. [happy]Now it's somebody. Every time.
+-> nell_more
+
+=== nell_chat_hello
+@nell thinking: I think about your gran when I open the trays. [sad]Not sad-thinking.
+@nell happy: Hello-thinking. Like she's popped by to check the ice. [laugh]She'd say it wasn't cold enough.
+-> nell_more
+
+=== nell_chat_recipe
+@nell smug: If you ever want the recipe — the whole thing — it's yours.
+@nell laugh: After I'm gone. Which is never. [happy]So keep coming for bowls.
+-> nell_more
+
+=== nell_chat_storm
+@nell worried: Filthy out. Don't you dare take the boat out in that.
+@nell happy: Stay in. Have chowder. [laugh]Chowder's a kind of weather too. The nice kind.
+-> nell_more
+
+=== nell_chat_bench_a
+@nell sleepy: Bench time. I sit here and watch the lighthouse walk and tell the day where it went wrong.
+@nell happy: Today went right, mostly. [laugh]Gerald got a smelt. Everything else went right.
+-> nell_more
+
+=== nell_chat_bench_b
+@nell happy: Shop's shut, feet are up, whiskers are drying. [thinking]I count the boats coming in from here.
+@nell sad: Used to be none. [happy]Now I lose count. Well. I get to one, and then it's you, and that's lovely.
+-> nell_more
+
+=== nell_chat_busy
+@nell laugh: Lanterns lit and a queue down the pier! I've had to learn names. [surprised]NAMES, {name}. I used to know a gull as "the gull".
+-> nell_more
+
+=== nell_chat_tern
+@nell smug: Captain Tern bought three bowls and didn't say a word. [happy]Then he came back for a fourth. That's a review, that is.
+-> nell_more
+
+=== nell_chat_fog
+@nell worried: You've been past the fog bank. Your gran used to come back from out there with a look.
+@nell happy: You've got the look. [laugh]Have some chowder. It's the cure for looks.
+-> nell_more
+
+=== nell_chat_lantern
+!if flag:nell_story3 -> nell_chat_lantern_ready
+@nell worried: Lantern Night! The twins have a cart. A CART, {name}. With an awning.
+@nell determined: I have a counter and forty years. [laugh]It's fine. Everything's fine. Pass the pepper.
+-> nell_more
+
+=== nell_chat_lantern_ready
+@nell determined: Pot's scrubbed. Cod's fresh. The urchin's in the cold store looking smug. [happy]Let them bring their cart.
+-> nell_more
+
+# ------------------------------------------------------------------ gifts
+=== nell_gift
+!event gift nell
+!if var:gift_reaction==none -> nell_gift_none
+!if var:gift_reaction==again -> nell_gift_again
+!if var:gift_id==cod -> nell_gift_cod
+!if var:gift_id==dungeness -> nell_gift_dungeness
+!if var:gift_id==halibut -> nell_gift_halibut
+!if var:gift_reaction==loved -> nell_gift_loved
+!if var:gift_reaction==liked -> nell_gift_liked
+!if var:gift_reaction==disliked -> nell_gift_disliked
+-> nell_gift_neutral
+
+=== nell_gift_cod
+@nell surprised: A cod! Oh, a lovely cod. Chin whisker and all. [laugh]Into the pot you go, handsome.
+!gesture nell Hop
+-> nell_more
+
+=== nell_gift_dungeness
+@nell surprised: A Dungeness! The pride of the pot! [happy]{name}, you're going in my will. [smug]Not the recipe. But the will.
+-> nell_more
+
+=== nell_gift_halibut
+@nell surprised: A HALIBUT. Oh my whiskers, it's the size of a door. [laugh]I'm going to need a bigger pot. I'm going to need a bigger SHOP.
+!gesture nell Cheer
+-> nell_more
+
+=== nell_gift_loved
+@nell surprised: {gift}! Oh, {name}. [happy]That's going straight in tonight's pot, and you're getting the first bowl.
+!gesture nell Hop
+-> nell_more
+
+=== nell_gift_liked
+@nell happy: Ooh, {gift}! Fresh as anything. [smug]That's going straight on the ice. Thank you, love.
+-> nell_more
+
+=== nell_gift_neutral
+@nell thinking: {gift}? Hm! Well, it's… [happy]it's lovely. I'll put it on the shelf by the till, where things go.
+-> nell_more
+
+=== nell_gift_disliked
+@nell worried: {gift}. Oh, {name}. That's junk, dear. [laugh]I'll bin it for you, but I'll pretend it was treasure. Thank you!
+-> nell_more
+
+=== nell_gift_none
+@nell happy: Nothing today? That's all right. [laugh]Your face is enough. Mostly.
+-> nell_more
+
+=== nell_gift_again
+@nell laugh: Another one? Ha! Steady on, you'll spoil me. [smug]One a day. Chowder rules.
+-> nell_more
+
+# ------------------------------------------------------------------ story 1: nine years of losing
+=== nell_story1
+@nell worried: {name}, can I tell you something? Shut the door. [laugh]There's no door. Pretend.
+@nell sad: The Lantern Night chowder contest. I've lost it. Every year. To the Otter Twins, Rosa and Rollo.{p} Nine years running.
+@pip surprised: Nine?!
+@nell neutral: Nine. They've got a cart with a stripy awning, and they finish each other's sentences, and the judges think it's {w}adorable{/w}.
+@nell angry: It IS adorable. That's the worst part.
+@nell thinking: Their chowder's good. It's cream and butter and more cream. [determined]Mine's got heart. Heart doesn't win contests. Cod does.
+@nell happy: I need proper cod. Two of them, fresh off the Sally Mae, so I can practise. Your gran's cod made the best chowder this coast ever tasted.
+? I've got two right here! -> nell_story1_give | if has:cod:2
+? I'll bring you two cod -> nell_story1_ask
+? Nine years is a lot of chowder -> nell_story1_nine
+
+=== nell_story1_nine
+@nell laugh: Ha! It is. I've eaten all of it. [smug]For research.
+!if has:cod:2 -> nell_story1_give
+-> nell_story1_ask
+
+=== nell_story1_ask
+!flag nell_cod_asked
+@nell happy: Bring me two cod when you can. [smug]I'll be here. Stirring. Plotting.
+-> nell_more
+
+=== nell_story1_give
+!take cod 2
+!sfx item_get
+@nell surprised: Look at those! [happy]Oh, {name}. Right. Pot on. [determined]Year ten, twins. Year ten.
+@narrator neutral: Nell vanishes behind the counter. There is a great deal of chopping. Then humming.
+@nell happy: First taste.{pp} [thinking]…More pepper.
+@nell laugh: She was right. [sad]She was always right. [happy]Thank you, love. Properly.
+!jingle jingle_story
+!flag nell_story1
+!hearts nell 10
+-> nell_more
+
+# ------------------------------------------------------------------ story 2: the secret ingredient
+=== nell_story2
+@nell determined: Right. Phase two. I've been thinking about why the twins win.
+@nell neutral: Cream. They put cream in everything. The judges' whiskers are {w}glossy{/w} by the end of the night.
+@nell thinking: I can't out-cream them. So I'll out-sea them. [smug]Something the twins can't buy off a cart.
+@nell happy: Dungeness, for the sweetness. [surprised]And — don't laugh — a sea urchin.
+@pip surprised: An urchin? In chowder?
+@nell smug: The inside, dear, not the pincushion. Your gran did it once at a wedding and three people proposed to her.
+@nell determined: One Dungeness, one urchin. Bring them to me and I'll show you something that'll make Rollo drop his ladle.
+? I've got both! -> nell_story2_give | if has:dungeness and has:sea_urchin
+? I'll go and find them -> nell_story2_ask
+
+=== nell_story2_ask
+!flag nell_secret_asked
+@nell happy: Take your time. [worried]But not too much time. Lantern Night waits for no otter.
+-> nell_more
+
+=== nell_story2_give
+!take dungeness 1
+!take sea_urchin 1
+!sfx item_get
+@narrator neutral: Pot, lid, steam. Nell hums the shanty while she works. She tastes. She stops humming.
+@nell surprised: {pp}Oh.{p} [sad]Oh, {name}. [happy]That's her chowder. That's exactly her chowder.
+@pip happy: (I can smell it from here. It smells like being small and warm and safe.)
+@nell determined: Year ten. [laugh]Rosa, Rollo — I'm coming for your awning.
+!jingle jingle_story
+!flag nell_story2
+!hearts nell 10
+-> nell_more
+
+# ------------------------------------------------------------------ story 3: the pep talk
+=== nell_story3
+@nell worried: It's soon. It's SO soon. [sad]{name}, I can't do it.
+@nell surprised: The twins turned up this morning. The cart's got {b}fairy lights{/b} now. Fairy lights! Who can compete with fairy lights?
+@nell sad: I've made this chowder four thousand times. What if the one time it matters, I forget the potatoes?
+? You won't forget the potatoes -> nell_story3_potatoes
+? Gran would say "more pepper" -> nell_story3_pepper
+? Fairy lights don't taste of anything -> nell_story3_lights
+
+=== nell_story3_potatoes
+@nell thinking: Two goes. Half early, half late.{p} [laugh]No. I won't. I never have.
+-> nell_story3_end
+
+=== nell_story3_pepper
+@nell sad: She would. [laugh]She'd say it with her eyes shut and a spoon in her paw. [determined]More pepper. Right.
+-> nell_story3_end
+
+=== nell_story3_lights
+@nell surprised: They don't! [laugh]Ha! They DON'T! Rollo can put lights on a bowl of cream and it's still a bowl of cream!
+-> nell_story3_end
+
+=== nell_story3_end
+@nell determined: Right. Pot's scrubbed. Cod's fresh. Urchin's in the cold store looking smug. [happy]I'm going to make the best chowder this pier's ever smelled.
+@nell smug: And if I lose — I won't — but if I do, I'll lose to a cart. [laugh]There's dignity in that. Somewhere.
+@nell happy: Thank you, love. You didn't have to come. [laugh]Now go away, I need to shout at potatoes.
+!jingle jingle_story
+!flag nell_story3
+!hearts nell 10
+-> nell_more

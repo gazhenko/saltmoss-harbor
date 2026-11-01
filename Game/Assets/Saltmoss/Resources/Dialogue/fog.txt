@@ -1,0 +1,619 @@
+# Beyond the Fog — Gran's chart, Gus at Skerry Point, Old Mother Eider in the Kelp Cathedral, the Ice Shelf,
+# the Queen of the Grey Sea, and the museum's Grand Opening.
+# Entry nodes the code calls: chart_found, walter_chart, inkwell_chart, gus_first, gus_hub, gus_fog, gus_marigold,
+# eider_first, eider_hub, eider_locket, eider_queen, eider_crown, ice_arrive, ice_hut, queen_rise, queen_offer,
+# queen_after, grand_opening.
+
+# ------------------------------------------------------------------ Gran's chart
+=== chart_found
+@pip thinking: "Ask the shack," he said. {p}Gran never threw anything away. So where would she keep a chart?
+@narrator neutral: Pip lights the lamp. The shack smells of tar, tea and old wool. Gran's quilt on the bed, her boots by the door, as if she'd only stepped out.
+@narrator neutral: The sea chest first. Oilskins, a tin of buttons, a photograph of a puffin and a young walrus with a crab held up between them. No chart.
+@pip neutral: Under the bed? [surprised]Oh— the floorboard. The one that creaks. She always told me to step over it.
+!sfx chart_unroll
+@narrator neutral: Pip lifts the board. A biscuit tin, and inside it, rolled in oilcloth and tied with twine, a sea chart gone soft at the folds.
+@narrator neutral: The coast, inked in Gran's careful hand. The fog bank, cross-hatched. And beyond it, north, three red X's.
+@narrator neutral: Beside the first: {w}"Skerry — where Gus taught me to read the fog."{/w}
+@narrator neutral: Beside the second: {w}"The Cathedral — Mother Eider, tea and true stories."{/w}
+@narrator neutral: Beside the third, in a tighter hand: {w}"The Ice — where the gold ones sleep. Mind HER."{/w}
+@pip worried: Mind {b}her{/b}? {pp}[thinking]Gran went past the fog. All those days she said she'd "just gone round the point"…
+@pip determined: Well. The Sally Mae's got a radio now, and lights, and a skipper who takes waves on the bow.{p} If Gran could read the fog, so can I.
+@narrator neutral: Pip pins the chart to the wall above the bed, between the quilt and the window, where it can see the sea.
+!flag chart_found
+!jingle jingle_discovery
+!event chart
+
+=== walter_chart
+@walter surprised: Her chart? She actually— {pp}[thinking]Well. I always wondered where she went on the quiet days.
+@walter worried: Past the fog bank there's cold you've not felt yet, skipper. Ice that grows on a boat while you watch. And further north… [neutral]there are stories.
+@pip neutral: The Queen of the Grey Sea?
+@walter neutral: Fishermen's talk. A thing in the deep the size of a chapel, with eyes like lamps. Rises in storms. Looking for something, the old ones said.
+@walter sad: Your gran believed it. [happy]Your gran also believed a walrus could learn to dance, so.
+@walter determined: Go careful. Keep the radio on. Take the lanes she drew and not an inch off 'em.
+@walter happy: And come back with a story for me, skipper. [sad]I'm proud of you. Worried sick, but proud.
+-> walter_hub_more
+
+=== inkwell_chart
+!mumble inkwell oho!
+@inkwell surprised: A chart?! Her chart?! Past the {b}fog bank{/b}?! {pp}[laugh]Oh, I need to sit down. I need to sit down on all eight of them.
+@inkwell happy: Skerry Point! The Marigold went down off Skerry in 1889 — her bell could be in my cabinet this very minute! Ring it and it says her name!
+@inkwell thinking: And the Kelp Cathedral. Sea arches, kelp as tall as masts — I've only read about it. [smug]In a book I wrote. From rumour.
+@inkwell worried: And… [neutral]the Ice. [thinking]The crown, Pip. The old tale puts it under the ice, with HER.
+@pip neutral: The Queen of the Grey Sea.
+@inkwell happy: Legends are facts that haven't been dredged up yet! [surprised]Oh — bring me everything. A pebble from the Cathedral. A {w}breath{/w} of Skerry air in a jar.
+@inkwell determined: I shall write to the Royal Society at once. A twelfth letter. {p}[smug]This one has a chart in it.
+-> inkwell_more
+
+# ------------------------------------------------------------------ Skerry Point — Gus
+=== gus_first
+!flag met_gus
+!mumble gus hm
+@narrator neutral: Skerry Point. A stubby white lighthouse on a knuckle of rock, gulls on every ledge, and the fog standing off the shore like a polite crowd.
+@narrator neutral: A tall gannet in a cream jumper sits on the jetty wall, spectacles on the end of his bill, watching the fog the way other folk watch a fire.
+@gus neutral: {spd=0.7}Well now.{spd=1} {pp}A yellow sou'wester, coming out of a lane in the fog.{p} I've seen that before.
+@pip happy: Hello! I'm {name}. I came through the lane — it was on my gran's chart. Are you Gus?
+@gus thinking: I'm Gus. {pp}Been Gus a long while. [happy]And you've her beak, and her boat, and her way of coming in too fast on a jetty.
+@pip surprised: You knew her!
+@gus neutral: Knew her? I taught her to see that lane.{p} She was about your size. Sat on that wall a fortnight before the fog let her in.
+@gus happy: Then she'd turn up every spring with a crab for the pot and a question for the fog. [sad]Till she didn't.
+@pip sad: She passed last winter.
+@gus neutral: {pp}Aye. [thinking]The fog went quiet about then. I wondered.
+@gus happy: Well. You're here now, and you came through clean. Sit a while. Nobody reads the fog in a hurry.
+!gesture gus Nod
+
+=== gus_hub
+!if !flag:met_gus -> gus_first
+!if has:marigold_log and !flag:gus_marigold_done -> gus_marigold
+!if !flag:gus_fog_done -> gus_fog
+!mumble gus
+!if hour>=17 -> gus_greet_evening
+@gus neutral: {spd=0.8}Afternoon.{spd=1} {p}Or morning. The fog doesn't say.
+-> gus_menu
+
+=== gus_greet_evening
+@gus neutral: Light's lit. {p}[happy]That's my whole evening planned. Sit down, you're in it now.
+-> gus_menu
+
+=== gus_menu
+? How are things? -> gus_chat
+? I brought you something -> gus_gift
+? Tell me about the fog -> gus_fog
+? Tell me about the Marigold -> gus_marigold_short | if flag:gus_marigold_done
+? Tell me about the Marigold -> gus_marigold_nolog | unless flag:gus_marigold_done
+? Back to the boat -> gus_bye
+
+=== gus_more
+? Something else -> gus_menu
+? Back to the boat -> gus_bye
+
+=== gus_bye
+@gus neutral: Mind the blue, now. {p}[happy]And come in slower next time. The jetty's older than me.
+!gesture gus Wave
+
+# --- daily chat
+=== gus_chat
+!if talked:gus -> gus_chat_again
+!event daily gus
+!random gus_chat_1 gus_chat_2 gus_chat_3 gus_chat_4 gus_chat_5
+
+=== gus_chat_1
+@gus neutral: Fog came in thick at dawn, sat on the jetty an hour, then thought better of it. [happy]It does that. Moods.
+@pip laugh: You talk about it like a neighbour.
+@gus thinking: It is one. Been next door forty years. [neutral]Never once borrowed a cup of sugar.
+-> gus_more
+
+=== gus_chat_2
+@gus thinking: Gull on the lantern room this morning. Third day running. [neutral]I think he's after my job.
+@pip happy: Is he any good?
+@gus neutral: Can't light a lamp. {p}[smug]Sits well, though. I'll give him that.
+-> gus_more
+
+=== gus_chat_3
+@gus happy: Your gran sent me a crab every spring. In the post, if she couldn't come. Marge used to hold it at arm's length.
+@pip laugh: She still does that with fish.
+@gus neutral: Good. Some things ought to stay the same. [thinking]Most things, in my experience.
+-> gus_more
+
+=== gus_chat_4
+@gus neutral: Polished the lens this morning. Four hundred and twelve prisms. [sleepy]I count them. It's that or talk to the gull.
+@pip surprised: Every morning?
+@gus happy: Every morning. {p}[thinking]Light's only as good as the glass in front of it. Same with folk, I find.
+-> gus_more
+
+=== gus_chat_5
+@gus thinking: The lane you came in on was two boat-lengths wider today. [neutral]Fog likes you, I reckon.
+@pip happy: Can it do that? Like someone?
+@gus smug: It liked your gran. {p}Took it fourteen days to admit it, mind.
+-> gus_more
+
+=== gus_chat_again
+@gus neutral: We've talked today. [happy]I'm not being short. I'm being a lighthouse keeper. Economy of words.
+-> gus_more
+
+# --- gifts
+=== gus_gift
+!event gift gus
+!if var:gift_reaction==none -> gus_gift_none
+!if var:gift_reaction==again -> gus_gift_again
+!if var:gift_id==lighthouse_prism -> gus_gift_prism
+!if var:gift_id==brass_foghorn -> gus_gift_horn
+!if var:gift_id==ship_lantern -> gus_gift_lantern
+!if var:gift_reaction==loved -> gus_gift_loved
+!if var:gift_reaction==liked -> gus_gift_liked
+!if var:gift_reaction==disliked -> gus_gift_disliked
+-> gus_gift_neutral
+
+=== gus_gift_none
+@gus neutral: Changed your mind? {p}[happy]Fog does that to folk. No harm.
+-> gus_more
+
+=== gus_gift_again
+@gus happy: One a day, lad. {p}[thinking]Any more and I'll have to build a shelf, and I'm not a shelf man.
+-> gus_more
+
+=== gus_gift_prism
+@gus surprised: {pp}That's a lens ring. {p}That's a {b}Fresnel{/b} ring. [happy]Where in the— no. Don't tell me. Let me think it was the Marigold.
+@gus happy: I'll set it in the lantern room. The light'll throw a little further for it. [thinking]Somebody out there'll be glad of that and never know why.
+!gesture gus Nod
+-> gus_more
+
+=== gus_gift_horn
+@gus happy: A fog horn! Hand-pump! {p}Mine died in eighty-one and I've been shouting ever since.
+@narrator neutral: Gus gives it two pumps. The sound rolls out over the water, and somewhere in the fog, a gull answers.
+@gus smug: Still got it. {p}[neutral]The horn, I mean. Though also me.
+-> gus_more
+
+=== gus_gift_lantern
+@gus neutral: A ship's lantern. Red glass. {p}[sad]I've watched a lot of these go past on dark nights. Never had one come in.
+@gus happy: It'll sit in the cottage window. Then there's two lights on Skerry. [thinking]One for ships, one for the keeper.
+-> gus_more
+
+=== gus_gift_loved
+@gus surprised: {pp}Well. [happy]Well, well. {p}That's going straight on the shelf I said I wouldn't build.
+-> gus_more
+
+=== gus_gift_liked
+@gus happy: A {gift}. The sea's given that up twice now — once to you, once to me. [neutral]Ta, lad.
+-> gus_more
+
+=== gus_gift_neutral
+@gus neutral: A {gift}. {p}[thinking]Hm. {p}[happy]It's the thought, they say. And it's a kind thought. It'll go on the windowsill.
+-> gus_more
+
+=== gus_gift_disliked
+@gus neutral: A {gift}. {pp}[thinking]I'll find a use for it. {p}Probably a doorstop.
+-> gus_more
+
+# --- the fog-reading lesson
+=== gus_fog
+!flag gus_fog_done
+@gus neutral: Right then. Reading the fog. {p}First thing: it's not a wall. Folk steer away from it like it's rock. It isn't. It's weather that's stopped to think.
+@gus thinking: Look at the edge. Not the middle, the edge. Where it's thinnest it goes the colour of old milk. [neutral]A lane is where the milk goes blue.
+@pip thinking: Blue?
+@gus happy: Sea-blue. A stripe of it, low down, where the fog's lifted its skirts. That's the water showing through. Put your bow in the blue and keep it there.
+@gus neutral: It moves. Slowly. If the blue drifts left, you drift left. Fight it and it closes. [smug]Fog doesn't argue. It just shuts the door.
+@gus thinking: Your gran wanted to go straight through on day one. Sat her on that wall and said: watch. {p}Day eight she said "it's breathing." Day fourteen she saw the blue.
+@pip surprised: Fourteen days!
+@gus happy: She was stubborn. [sad]Then she was good. Best I ever taught. Took lanes I'd not take myself.
+@gus neutral: Her lanes are on your chart, so you'll not need fourteen days. But when the chart runs out — and it will, north — you watch for the blue.
+@gus determined: And if there's no blue? {p}You wait. The fog's never once been in a hurry, and it's never once been wrong.
+!gesture gus Nod
+!hearts gus 10
+!jingle jingle_story
+-> gus_more
+
+# --- the Marigold
+=== gus_marigold_nolog
+@gus neutral: The Marigold. A wreck, off the north rocks. Old. {p}[thinking]Bring me something of hers and I'll tell it properly. The sea gives her up a piece at a time.
+-> gus_more
+
+=== gus_marigold
+!flag gus_marigold_done
+@gus surprised: {pp}Is that— {p}[neutral]Give it here. Careful. {p}Careful.
+@narrator neutral: Gus turns the swollen logbook over in his wingtips. Brass corners green with salt. On the cover, under the weed: {b}MARIGOLD, 1889{/b}.
+@gus thinking: She went down off the north rocks in the November of eighty-nine. My great-grandfather kept the light then. [sad]Lit it, rang the bell, watched her go.
+@gus neutral: Three-master, out of Brinecliff, bound somewhere warmer with a hold full of timber. Fog came down. Not a lane in it that night.
+@pip sad: Did everyone…?
+@gus happy: Every soul. Rowed to the jetty by morning, the lot of them. Soaked, singing, furious at the captain. [neutral]The ship stayed down. Her bell went walkabout.
+!if donated:ship_bell -> gus_marigold_bell
+-> gus_marigold_page
+
+=== gus_marigold_bell
+@pip surprised: Inkwell has her bell! In the museum! It still rings!
+@gus laugh: {spd=0.7}Does it now.{spd=1} {pp}[happy]Then she's come home in bits. Good. Ships like to be remembered.
+-> gus_marigold_page
+
+=== gus_marigold_page
+@gus thinking: Now. The last page. {p}Your gran would've wanted you to read this one.
+@narrator neutral: The ink has run, but the last entry holds: {w}"Fog lifting north. Through the arches, a thing of gold in the sand, like a crown. The men say the Queen's. I say we go home."{/w}
+@pip surprised: The arches — the Kelp Cathedral! Gran's second X. The crown's {b}real{/b}.
+@gus neutral: The lane to the arches opens off the north side of the Point. She took it every spring. [happy]Go on. Mother Eider will have the kettle on. She always does.
+!event fog 2
+!jingle jingle_discovery
+!hearts gus 10
+-> gus_more
+
+=== gus_marigold_short
+@gus neutral: The Marigold. Eighteen eighty-nine, the north rocks, every soul rowed home. [thinking]And a crown through the arches that nobody believed but your gran.
+@gus happy: The lane's on your chart now. The fog keeps it open for her sake, I think. [neutral]Or mine.
+-> gus_more
+
+# ------------------------------------------------------------------ Kelp Cathedral — Old Mother Eider
+=== eider_first
+!flag met_eider
+!mumble eider ooh
+@narrator neutral: The Kelp Cathedral. Three arches of black rock stand in a ring, tall as the lighthouse, and the kelp rises between them like pillars of green glass.
+@narrator neutral: In the still lagoon at the centre, a houseboat with geraniums in the window boxes. On its deck, in a rocking chair, a round brown duck in a patchwork shawl is knitting.
+@eider happy: There you are, duck. {p}Kettle's just boiled. [smug]It's been just boiled for about a week, if I'm honest. I had a feeling.
+@pip surprised: You were expecting me?
+@eider laugh: I was expecting {w}somebody{/w}. Yellow sou'wester, red scarf, boat that creaks in B flat. [happy]Only one family sails like that.
+@eider neutral: I'm Mother Eider. Old Mother Eider, if you're being cheeky, and your gran usually was.
+@pip happy: I'm {name}. She left a chart. It said "tea and true stories".
+@eider smug: Did it now. {pp}[happy]Well, the tea's true. The stories are truer. Sit down before you fall down, you've had the fog all morning.
+@narrator neutral: Two cups. A plate of something with currants in. The kelp sways overhead and the light comes down green and gold.
+@eider sad: She sat just there. Every spring for forty years, and a few winters she shouldn't have. [happy]Told me everything. I expect she told you nothing.
+@pip neutral: She said she'd "gone round the point".
+@eider laugh: {b}Round the point!{/b} Ha! [smug]Well. Now you've come round it too. Drink your tea, duck. There's a lot to tell, and I've only the one mouth.
+!gesture eider Nod
+
+=== eider_hub
+!if !flag:met_eider -> eider_first
+!if !flag:crown_known -> eider_queen
+!if has:sunken_crown and !flag:eider_crown_done -> eider_crown
+!if has:eider_locket and !flag:eider_locket_done -> eider_locket
+!mumble eider
+!if flag:queen_done -> eider_greet_done
+@eider happy: There's my duck. Kettle's on. {p}[smug]It's always on. That's not a boast, it's a warning.
+-> eider_menu
+
+=== eider_greet_done
+@eider happy: There she is. The puffin who gave the Queen her hat back. {p}[smug]I've told the kelp. The kelp's very impressed.
+-> eider_menu
+
+=== eider_menu
+? How are things? -> eider_chat
+? I brought you something -> eider_gift
+? Tell me about the Queen -> eider_queen_short
+? Tell me about Gran -> eider_gran
+? Back to the boat -> eider_bye
+
+=== eider_more
+? Something else -> eider_menu
+? Back to the boat -> eider_bye
+
+=== eider_bye
+@eider happy: Off you go, duck. Scarf up. {p}[smug]And tell that walrus I said he still owes me a dance.
+!gesture eider Wave
+
+# --- daily chat
+=== eider_chat
+!if talked:eider -> eider_chat_again
+!event daily eider
+!random eider_chat_1 eider_chat_2 eider_chat_3 eider_chat_4 eider_chat_5
+
+=== eider_chat_1
+@eider happy: Knitting you a scarf. Don't argue, you've got one, I know, but that one's red and this one's {w}warm{/w}.
+@pip laugh: Can't it be both?
+@eider smug: Not with my eyes, duck. You'll have warm and orange and you'll like it.
+-> eider_more
+
+=== eider_chat_2
+@eider thinking: A seal came by this morning asking after your gran. {p}Hubert. He's getting on. [sad]I told him. He sat with me a while.
+@pip sad: Did he know her well?
+@eider laugh: She beat him in a race round the arches once and never let him forget it. [happy]That's knowing someone, round here.
+-> eider_more
+
+=== eider_chat_3
+@eider neutral: The kelp's grown a foot since you last came. It does that when there's talk on the water. [smug]It's nosy. Like me.
+@pip happy: What's it heard?
+@eider happy: That there's a puffin with a chart and a walrus who worries. {p}[laugh]Oh, don't look like that, duck, the whole sea knows.
+-> eider_more
+
+=== eider_chat_4
+@eider sleepy: Slept badly. The arches hum when the swell's up, and last night they were humming your gran's shanty. [happy]Or I dreamt it. Either's nice.
+@pip thinking: Gran's shanty?
+@eider neutral: The old Saltmoss one. She'd hum it here and never sing the words. {p}[smug]Said the words were for the pier.
+-> eider_more
+
+=== eider_chat_5
+@eider happy: I've had three cups already and it's not noon. [thinking]That's not a complaint, duck, I'm just keeping you informed.
+@pip laugh: Should I be worried?
+@eider smug: About me? Never. {p}About the fourth cup, possibly. It's got currants in.
+-> eider_more
+
+=== eider_chat_again
+@eider happy: We've had our natter today, duck. {p}[smug]Any more and you'll know all my stories, and then what would I be for?
+-> eider_more
+
+# --- gifts
+=== eider_gift
+!event gift eider
+!if var:gift_reaction==none -> eider_gift_none
+!if var:gift_reaction==again -> eider_gift_again
+!if var:gift_id==eider_locket -> eider_gift_locket
+!if var:gift_id==music_box -> eider_gift_musicbox
+!if var:gift_id==porcelain_teapot -> eider_gift_teapot
+!if var:gift_reaction==loved -> eider_gift_loved
+!if var:gift_reaction==liked -> eider_gift_liked
+!if var:gift_reaction==disliked -> eider_gift_disliked
+-> eider_gift_neutral
+
+=== eider_gift_none
+@eider happy: Keeping it for yourself? {p}[smug]Good. Your gran never kept anything and look where it got her. Forty years of visitors.
+-> eider_more
+
+=== eider_gift_again
+@eider laugh: One a day, duck, one a day. {p}I'm a houseboat, not a warehouse.
+-> eider_more
+
+=== eider_gift_locket
+@eider surprised: Another one? {pp}[laugh]Well, now I've a spare for Sundays. {p}[sad]You're a good duck. She'd say so, if she were here. She'd say it {b}loudly{/b}.
+-> eider_more
+
+=== eider_gift_musicbox
+@eider surprised: {pp}Oh. {p}Oh, wind it. Wind it, duck.
+@narrator neutral: The little box plays the old Saltmoss shanty, slow and tinny. Mother Eider's needles stop.
+@eider sad: She hummed that. On that chair. {p}[happy]Now the chair can hum it back. [laugh]Oh, that's a daft thing to say. It's going on the shelf.
+-> eider_more
+
+=== eider_gift_teapot
+@eider laugh: Blue willow! Not a chip on it! {p}[smug]Mine's got a chip the size of your head and tells better stories, but this one's prettier.
+@eider happy: We'll christen it now. Sit. {p}You can't give an old duck a teapot and then {w}leave{/w}, it's not done.
+-> eider_more
+
+=== eider_gift_loved
+@eider surprised: {pp}For me? {p}[happy]Oh, duck. {p}Oh, that's going where I can see it from the chair.
+-> eider_more
+
+=== eider_gift_liked
+@eider happy: A {gift}! Lovely. [smug]The kelp will be jealous. It gets nothing.
+-> eider_more
+
+=== eider_gift_neutral
+@eider happy: A {gift}. {p}[thinking]I'll find a corner for it. [smug]I've a lot of corners. It's a very cornery boat.
+-> eider_more
+
+=== eider_gift_disliked
+@eider thinking: A {gift}. {pp}[happy]Well, now. It's the thought that counts, and I can tell you thought about it for a good two seconds.
+-> eider_more
+
+# --- the true tale of the Queen
+=== eider_queen
+!flag crown_known
+@eider neutral: Now then. The Queen of the Grey Sea. {p}You'll have heard the fishermen's version. Great beast, storms, drags boats down. [smug]Rubbish, most of it.
+@eider thinking: She's an octopus, duck. The biggest there ever was, and the gentlest. Grey as the sea with violet in her when the light's right. Eyes like two gold moons.
+@eider neutral: Long ago she lived under the ice up north, and she had a crown. Gold, from some old wreck. She liked the look of it. Wore it the way you wear that scarf.
+@eider angry: Then a captain came. Greedy sort. Saw gold on a sleeping giant and thought "mine". Hooked it off her head and ran south through the fog.
+@eider sad: She woke. She followed. And in the Grey Deep, in the worst storm this sea's ever seen, the captain's ship went down and the crown went with it.
+@pip sad: Did she… the ship…
+@eider neutral: She never touched it, duck. The storm did that. [sad]She dived for her crown and the Deep's too deep even for her. It tumbled off through the arches and she lost it.
+@eider thinking: So every storm since, she rises. Looks. {p}Folk see the arms and the eyes and think "monster". [neutral]I see an old girl who's lost her hat.
+@pip determined: Then somebody should give it back.
+@eider laugh: {b}There{/b} she is. There's your gran, right there in your face.
+!if donated:sunken_crown -> eider_queen_donated
+@eider neutral: It's under the third arch, the sunken one, in the sand where the kelp's thickest. I've seen it wink at me on a bright day. [smug]Can't dredge, me. Wrong shape.
+@eider happy: Take the Sally Mae over the sunken arch, let the chain out, and bring the old girl's hat up. [neutral]Then we'll talk about the Ice.
+!hearts eider 10
+!jingle jingle_story
+-> eider_more
+
+=== eider_queen_donated
+@pip surprised: But— I found a crown already! In the Deep! It's in Professor Inkwell's cabinet!
+@eider thinking: {pp}Is it now. [smug]Then either the sea's got two crowns, or your Professor's got a very fine lamp-stand.{p} Hers is under the third arch, duck. I've seen it wink.
+@eider happy: Take the Sally Mae over the sunken arch, let the chain out, and bring the old girl's hat up. [neutral]Then we'll talk about the Ice.
+!hearts eider 10
+!jingle jingle_story
+-> eider_more
+
+=== eider_queen_short
+@eider neutral: An old girl under the ice, a greedy captain, a crown lost in the Deep and tumbled under my third arch. [smug]And her, rising every storm since, looking.
+!if flag:queen_done -> eider_queen_short_done
+!if flag:eider_crown_done -> eider_queen_short_north
+@eider happy: Dredge the sunken arch for it, duck. Then we'll talk about the Ice.
+-> eider_more
+
+=== eider_queen_short_north
+@eider happy: And you've got it. So take it north. [neutral]Mind her. She's gentle, but she's {b}big{/b}, and big doesn't always know it.
+-> eider_more
+
+=== eider_queen_short_done
+@eider happy: And then a puffin in a yellow hat gave it back. [sad]I'll be telling that one till I'm a hundred. [laugh]So, next spring.
+-> eider_more
+
+# --- about Gran
+=== eider_gran
+!random eider_gran_1 eider_gran_2 eider_gran_3
+
+=== eider_gran_1
+@eider laugh: The seal race. She bet a seal called Hubert she could row round all three arches before he could swim it. [smug]Hubert won. She said the arches moved.
+-> eider_more
+
+=== eider_gran_2
+@eider happy: She used to sit where you're sitting and hum a little shanty while I knitted. Never the words. [sad]Said the words were for the pier.
+-> eider_more
+
+=== eider_gran_3
+@eider thinking: First time she went north she came back and sat there two hours without a word. Then she said, "Mother, she's {b}sad{/b}." {p}That's all. Then she went home.
+-> eider_more
+
+# --- the locket
+=== eider_locket
+!flag eider_locket_done
+@eider surprised: {pp}Duck. {p}Duck, where did you— [sad]Give it here. Please.
+!take eider_locket 1
+@narrator neutral: A small silver heart on a chain, the hinge stiff with salt. Mother Eider opens it with the tip of her bill, very slowly.
+@narrator neutral: Inside, two tiny pictures. On the left, a young eider with three ducklings in a row. On the right, a puffin in a sou'wester, laughing at whoever held the camera.
+@eider sad: My three. Grown and gone north with young of their own now. {p}And your gran, the spring she took them out in the Sally Mae and brought them back {w}sunburnt{/w}.
+@eider sad: I lost it off the deck in a blow, oh, twenty years back. Cried for a week. Your gran dredged for it every visit after. Never said so. I knew.
+@pip sad: She didn't find it.
+@eider happy: No. {p}You did. [laugh]Oh, she'd be {b}unbearable{/b} about that.
+@narrator neutral: Mother Eider laughs, and cries, and puts the kettle on, in that order.
+@eider neutral: Right. Tea. Then I'm telling you about the time your gran raced a seal round the arches for a bet, and nobody will ever believe you.
+!hearts eider 15
+!jingle jingle_heart
+-> eider_more
+
+# --- the crown on the table
+=== eider_crown
+!flag eider_crown_done
+@eider surprised: {pp}Oh. {p}Oh, duck. [happy]Look at it. Look at the size of it. She'd have worn that like a bonnet.
+@narrator neutral: The sunken crown sits on the houseboat's table between the teapot and the knitting. Gold, dented, weed in its points, and bigger than Pip's whole head.
+@eider sad: Forty years I've told that story and never thought I'd see this on my table.
+@pip happy: Shall I leave it with you? For safe keeping?
+@eider laugh: With {w}me{/w}? What would I do with it, boil eggs in it? [neutral]No. Take it home to her. Past the ice.
+@eider thinking: The lane north opens from behind the far arch. Your gran took it twice. Came back cold and quiet both times, and wouldn't say.
+@eider worried: There's a hut up there she built. And when the storm comes — and it will, they always do up there — the sea will stand up and look at you.
+@eider determined: Don't run. Hold out the crown. [happy]She's gentle, duck. She's just been lonely a long time, and lonely looks like a storm from the outside.
+@pip determined: I'll take it home to her.
+@eider sad: Course you will. [happy]Take a flask. And come back and tell me, mind, or I'll come and find you, and I'm {b}slow{/b}.
+!event fog 3
+!jingle jingle_discovery
+!hearts eider 10
+-> eider_more
+
+# ------------------------------------------------------------------ the Ice Shelf
+=== ice_arrive
+@narrator neutral: The Ice Shelf. The lane ends in silence. No gulls, no bell, no wind — only a cliff of ice as wide as the harbour, glowing blue from inside like a lamp under a quilt.
+@narrator neutral: The cold arrives a moment after the quiet does. It gets into the scarf, the sou'wester, the bones. Breath hangs in the air and does not want to leave.
+!sfx shiver
+@narrator neutral: The Sally Mae's rails are already furred with frost. Somewhere under the floe, something very large turns over in its sleep, and the water trembles.
+@pip worried: {s}It's so quiet.{/s} {pp}[determined]Gran came here. Twice. [neutral]Right. Hut first. Then— then we'll see.
+@narrator neutral: On the floe, a little wooden hut with snow on its roof and a rusty stovepipe. A path to its door, filled in with new snow, as if someone used to walk it.
+
+=== ice_hut
+!if flag:ice_hut_done -> ice_hut_again
+!flag ice_hut_done
+@narrator neutral: The hut is one room. A bunk, a stove, a shelf. Everything is frosted white, and under the frost, everything is Gran's.
+@narrator neutral: Her second-best kettle. A tin mug with a puffin on it. A pencil sketch of the ice shelf pinned over the bunk, and in one corner of it, very small, two golden eyes.
+@pip sad: She sat here. In the cold. On her own. {pp}[thinking]What were you waiting for, Gran?
+@narrator neutral: On the shelf, a biscuit tin — the same kind as the one under the floorboard. Inside, folded small, a note in her hand.
+!sfx chart_unroll
+@narrator neutral: {w}"To whoever comes after me — especially if it's you, little one."{/w}
+@narrator neutral: {w}"She comes up in the storms. She's not angry. She's looking. I never found what she lost, but I sat with her, and I think that helped."{/w}
+@narrator neutral: {w}"If you've found it — and you're the sort who would — wait for the weather. Hold it out. Don't run. She's gentle. Mind the arms, they don't know their own size."{/w}
+@narrator neutral: {w}"Then go home and tell Walter he was right about the dancing. Love, Gran."{/w}
+@pip sad: {s}Oh, Gran.{/s} {pp}[happy]I found it. I found her hat. [determined]I'll wait for the weather.
+@narrator neutral: Pip folds the note into the sou'wester's band, lights the stove, and the little hut breathes out for the first time in a year.
+!jingle jingle_story
+
+=== ice_hut_again
+@narrator neutral: Gran's hut. The stove ticks. Her mug sits on the shelf. It is a little less cold in here every time.
+!if flag:queen_done -> ice_hut_after
+@pip neutral: Wait for the weather, she said. {p}[determined]I'm waiting.
+
+=== ice_hut_after
+@pip happy: Done, Gran. She's got her hat back. {p}[sad]I wish you'd seen it. [happy]I'll tell Walter about the dancing.
+
+=== queen_rise
+@narrator neutral: The storm comes in off the ice all at once. Snow sideways, the sea gone black and heaving, the Sally Mae's lanterns the only warm thing for a hundred miles.
+@narrator neutral: Then the sea in front of the cliff {b}bulges{/b}. It rises in a dome, smooth as a bell, forty metres wide, and the water runs off it in sheets.
+!sfx tentacle_splash
+@narrator neutral: Arms come up out of the dark. Eight of them, each the size of the lighthouse, grey and violet, speckled pale, moving as slowly as weather.
+@narrator neutral: And then the eyes. Two of them, gold, each the size of a porthole, blinking the snow away. They find the little boat. They stop.
+!mumble queen
+!sfx queen_rumble
+@narrator neutral: A sound comes up through the hull and into Pip's feet. Not a roar. A rumble, low and long, like a question asked by the sea floor.
+@pip worried: {s}Hello.{/s} {pp}[determined]Hello. I'm {name}. {p}I think I've got something of yours.
+@narrator neutral: The great arms hang in the storm. The golden eyes do not blink. The Sally Mae rocks, and waits, and is not harmed.
+
+=== queen_offer
+!if !has:sunken_crown -> queen_offer_nocrown
+@narrator neutral: The crown is heavy in Pip's wings. The storm howls. The Queen waits, very still, the way something waits when it has waited a long time and can wait a little more.
+? Hold out the crown -> queen_give
+? Not yet -> queen_wait
+
+=== queen_offer_nocrown
+@narrator neutral: Pip's wings are empty. The golden eyes look, and look, and slowly understand. The Queen sinks back into the black water without a sound.
+@pip sad: I'm sorry. {p}[determined]I'll bring it. I promise. Next storm.
+
+=== queen_give
+@narrator neutral: Pip holds the crown up over the bow, as high as a puffin can hold anything. The gold catches the lantern light and throws it back at her.
+!take sunken_crown 1
+@narrator neutral: One arm comes down out of the snow. Slow. Careful. The tip of it, wide as the Sally Mae's deck, curls round the crown and lifts it away as lightly as a feather.
+!event queen_give
+@narrator neutral: And the storm {b}stops{/b}. Not fades — stops. The snow hangs. The sea lies down. The clouds pull back from the ice like a blanket turned down for bed.
+!mumble queen
+@narrator neutral: The Queen settles the crown on her head. It fits. It always fitted. Her eyes close, slowly, and open again, and they are not sad any more.
+@narrator neutral: Then the arms close round the Sally Mae — gently, the way you'd cup a moth — and lift her clear out of the water, up to the golden eyes.
+@pip surprised: {s}Oh!{/s} {pp}[happy]Hello. Hello, you.
+!sfx queen_rumble
+@narrator neutral: A rumble that is not a question this time. The Queen sets the boat down on water as flat as glass, and before she sinks, she leaves something on the deck.
+!sfx item_get
+@narrator neutral: A pearl, grey and violet, the size of Pip's two fists together, with a light inside it like a lamp in a window. {b}The Queen's Pearl.{/b}
+!jingle jingle_discovery
+@narrator neutral: She goes down slowly, eyes last. The ice glows blue. Above the shelf, for the first time in anyone's memory, there are stars.
+-> queen_after
+
+=== queen_wait
+@pip worried: Not yet. {p}I'm not— {pp}[sad]I'm sorry. Not yet.
+@narrator neutral: The golden eyes hold on the little boat a moment longer. Then they close, and the Queen sinks away into the storm without a ripple.
+@narrator neutral: The sea keeps heaving. She will rise again, next storm. She has waited this long.
+
+=== queen_after
+!if flag:queen_after_seen -> end
+!flag queen_after_seen
+@narrator neutral: The way home. The lane through the fog is wide open and lit from above by a sky with nothing in it but stars and one very surprised gull.
+@pip happy: She was so {b}big{/b}. And so careful. {p}[sad]Gran sat with her all those years and never had the thing she needed.
+@pip thinking: But I'd never have gone north without the chart, or the Belle's first season, or Gus, or Mother Eider's tea. {p}[happy]So she gave me what I needed. That counts.
+@narrator neutral: On the deck, the pearl glows like a lamp in a window. Somewhere behind, under the ice, a Queen sleeps with her hat on.
+@pip determined: Right. Home. Walter's going to want every word of this. [laugh]And I'm going to tell him about the dancing.
+
+# ------------------------------------------------------------------ the Grand Opening
+=== grand_opening
+!mumble inkwell oho!
+@inkwell surprised: {name}! At last! Don't move, don't speak, don't— [happy]well, do come in. Everyone's here. {b}Everyone.{/b}
+@narrator neutral: The Tidewrack Museum, packed to the keel. Walter in his best cap, Nell with a tray, Marge with her second post bag.
+@narrator neutral: Shelby on a stool, so she can see. Captain Tern by the door, pretending he isn't here.
+@narrator neutral: On the table by the door, a parcel from the Cathedral — a jumper, orange, enormous — and a card from Skerry that reads {w}"The fog says well done. — G."{/w}
+!if donated:queens_pearl -> grand_opening_pearl
+@narrator neutral: In the middle cabinet, on a velvet cushion under its own lamp: nothing yet. A card in Inkwell's hand reads {w}"Reserved for the Queen's Pearl. No pressure."{/w}
+-> grand_opening_speech
+
+=== grand_opening_pearl
+@narrator neutral: In the middle cabinet, on a velvet cushion under its own lamp: the Queen's Pearl, glowing softly. Beside it, a card: {w}"The crown? Returned to its owner. Ask Pip."{/w}
+-> grand_opening_speech
+
+=== grand_opening_speech
+@inkwell happy: Ladies, gentlemen, crustaceans — the Tidewrack Museum is {b}officially open{/b}! Again! Properly, this time!
+!sfx crowd_cheer
+!gesture inkwell Cheer
+@marge smug: Before the Professor goes on — and he will — I have a letter. Stamped, sealed, and from {w}London{/w}.
+@inkwell worried: The… [thinking]the Royal Society?
+@marge happy: {w}"Dear Professor Inkwell. After eleven — forgive us, twelve — letters, we have reviewed your collection. It is extraordinary. So, we find, are you."{/w}
+@marge neutral: {w}"The Tidewrack Museum is hereby recognised as a Member Institution of the Royal Society of Marine Curiosities. A plaque is in the post. Semicolons corrected."{/w}
+@inkwell sad: {pp}{s}Oh.{/s} {p}Oh, my. [laugh]Twelve letters! Eleven was never going to be enough, you see, eleven's an {b}odd number{/b}—
+@walter laugh: HAR! Somebody hold him before he hugs the cabinets!
+@narrator neutral: Nobody holds him. He hugs the cabinets.
+@inkwell happy: And now — {name}. The crown. Tell them. Tell them properly, from the chart.
+@pip neutral: {pp}All right. {p}It started with a floorboard that creaked…
+@narrator neutral: Pip tells it. Gus on the jetty wall, watching the fog. Mother Eider's kettle. The hut on the ice, and the note in the tin. The storm, the sea standing up, the golden eyes.
+@narrator neutral: The crown held up over the bow. The arm coming down like weather. The storm stopping. {p}Not fading. Stopping.
+@shelby surprised: {s}She picked up the WHOLE BOAT?{/s}
+@pip laugh: The whole boat, Shelby. Like a moth.
+@tern neutral: {pp}Your gran went up there twice and came back quiet. [thinking]I understand that now.
+@nell sad: She'd have loved this. Every bit. {p}[happy]She'd have cried into the chowder and blamed the pepper.
+@walter neutral: Then let's do her properly. {p}Glasses up, everyone. Beaks, bills, pincers.
+!gesture walter Point
+@walter happy: To Gran. First skipper of the Belle, best skipper of the Sally Mae, and the only one of us who ever sat with the Queen because she looked like she needed company.
+!gesture walter Cheer
+!gesture nell Cheer
+!gesture shelby Hop
+!gesture inkwell Bow
+!gesture marge Nod
+!gesture tern Nod
+@narrator neutral: {b}To Gran.{/b}
+@nell happy: And now— [laugh]well. Somebody has to start it.
+@narrator neutral: Nell hums the first bar of the old Saltmoss shanty. Walter picks it up, badly. Marge, surprisingly well. Shelby doesn't know the words and sings anyway.
+!if donated:music_box -> grand_opening_musicbox
+-> grand_opening_end
+
+=== grand_opening_musicbox
+@narrator neutral: In its cabinet, the music box winds down to the very same tune, a half-beat behind, like someone humming along from the next room.
+-> grand_opening_end
+
+=== grand_opening_end
+@narrator neutral: On the floor of the Persistence, the whole town sings Gran's shanty. Tern knows the words. He pretends he doesn't. His bill moves anyway.
+!jingle jingle_story
+@pip happy: {pp}Welcome home, everybody.
+!event grand_opening
+!flag grand_opening_done

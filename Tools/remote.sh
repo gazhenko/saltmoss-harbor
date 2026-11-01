@@ -6,7 +6,7 @@
 # run is wrapped in a timeout.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-HOST="${SM_HOST:-kiki-unity}"
+HOST="${UNITY_HOST:-${SM_HOST:-kiki-unity}}"
 RDIR="${SM_RDIR:-Projects/saltmoss-harbor}"
 RUNITY="${SM_RUNITY:-\$HOME/Unity/6000.3.20f1/Editor/Unity}"
 EXCL=(--exclude Library/ --exclude Temp/ --exclude Logs/ --exclude UserSettings/ --exclude Obj/ --exclude Build/ --exclude '*.csproj' --exclude '*.sln' --exclude .DS_Store)

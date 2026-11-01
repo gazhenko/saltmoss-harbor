@@ -1355,6 +1355,11 @@ CUES = {
     "jingle_restoration": (jingle_restoration, "jingle", False),
 }
 
+# Expansion cues (King Crab Season / Neighbours / Beyond the Fog) live in music_exp.py.
+import music_exp as _exp  # noqa: E402
+assert not set(_exp.CUES) & set(CUES), set(_exp.CUES) & set(CUES)
+CUES.update(_exp.CUES)
+
 
 def bar_seam(y, bar_s, win=0.05):
     """A music loop restarts on a downbeat, so the first 50 ms is naturally
