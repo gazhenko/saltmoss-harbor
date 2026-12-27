@@ -16,7 +16,13 @@ cd "$ROOT/Builds"
 # against the archives they were built from (installer-validation.json).
 python3 "$ROOT/Tools/installers/package.py" "$TAG" --release-dir "$OUT" --output "$OUT"
 (cd "$ROOT/Tools/installers" && python3 verify.py "$TAG" --release-dir "$OUT" --output "$OUT")
-(cd "$OUT" && files=(); for file in *; do [[ "$file" != SHA256SUMS.txt ]] && files+=("$file"); done; shasum -a 256 "${files[@]}" > SHA256SUMS.txt)
+# Keep the original archive list and the installer checksums verified above.
+# Only the two reports have not yet been hashed for the release.
+(
+  cd "$OUT"
+  cat INSTALLER-SHA256SUMS.txt >> SHA256SUMS.txt
+  shasum -a 256 INSTALLER-SHA256SUMS.txt installer-validation.json >> SHA256SUMS.txt
+)
 ls -lh "$OUT"
 [[ "${SM_NO_PUBLISH:-}" == 1 ]] && exit 0
 # the README's download links and the release notes have to point at this release's installers
